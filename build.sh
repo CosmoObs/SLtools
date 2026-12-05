@@ -2,18 +2,20 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: $0 sltools [--all | --no-doc | --no-pdf | --devel DIR] [-o BASENAME]"
+    echo "Usage: $0 sltools [--devel DIR] [-o BASENAME]"
+    echo "A documentação é gerada à parte com Zensical; veja README.md."
 }
 
 root=$(cd "$(dirname "$0")" && pwd -P)
 version=$(head -n1 "$root/etc/version.txt")
 output="sltools-v$version"
-mode=--all
+mode=--dist
 project=
 while (($#)); do
     case "$1" in
         sltools) project=sltools ;;
-        --all|--no-doc|--no-pdf) mode=$1 ;;
+        # Aceito por compatibilidade: o arquivo de distribuição não inclui documentação.
+        --no-doc) ;;
         -h|--help) usage; exit 0 ;;
         --devel|-o)
             if [[ -z ${2:-} ]]; then usage >&2; exit 2; fi
@@ -27,15 +29,19 @@ done
 
 if [[ $mode == --devel ]]; then
     dest=$(cd "$dest" && pwd -P)
-    if [[ $dest == "$root" || $dest == "$root/"* ]]; then
+    tree="$dest/sltools"
+    [[ -e $tree ]] && tree=$(cd "$tree" && pwd -P)
+    # Recusa destinos cuja árvore sltools coincide com o checkout ou o contém,
+    # senão os links apontariam arquivos de origem para eles mesmos.
+    if [[ $tree == "$root" || $tree == "$root/"* || $root == "$tree/"* ]]; then
         echo "Choose a destination outside the source tree." >&2
         exit 1
     fi
-    mkdir -p "$dest/sltools"
+    mkdir -p "$tree"
     for entry in "$root"/*; do
         [[ $entry == "$root/build.sh" ]] && continue
         while IFS= read -r -d '' path; do
-            target="$dest/sltools/${path#"$root/"}"
+            target="$tree/${path#"$root/"}"
             if [[ -d $path && ! -L $path ]]; then
                 mkdir -p "$target"
             else
@@ -67,19 +73,6 @@ while read -r directory; do
 done < "$root/etc/BUILD_FILES/C_MODULES_TO_INCLUDE_IN_BUILD"
 find "$package" -type d -name __pycache__ -prune -exec rm -rf {} +
 find "$package" -type f -name '*.pyc' -delete
-
-if [[ $mode != --no-doc ]]; then
-    command -v doxypy.py >/dev/null || { echo "Missing doxypy.py" >&2; exit 1; }
-    mkdir "$package/doc"
-    sed -e 's/%PROJECT_NAME%/SLtools/g' -e "s/%PROJECT_NUMBER%/$version/g" \
-        -e 's/^EXCLUDE_PATTERNS *\(=.*\)/EXCLUDE_PATTERNS \1 __init__.py/' \
-        "$root/doc/doxygen.cfg" > "$package/doc/doxygen.cfg"
-    (cd "$package" && doxygen doc/doxygen.cfg)
-    if [[ $mode != --no-pdf ]]; then
-        make -C "$package/doc/latex"
-        mv "$package/doc/latex/refman.pdf" "$package/doc/latex/sltools-v$version.pdf"
-    fi
-fi
 tar -czf "$stage/archive.tmp" -C "$stage/tree" -- "$name"
 [[ ! -d "$output.tgz" ]] || { echo "Archive path is a directory" >&2; exit 1; }
 mv -- "$stage/archive.tmp" "$output.tgz"

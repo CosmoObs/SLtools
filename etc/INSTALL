@@ -1,6 +1,6 @@
 Instalação da distribuição histórica do SLtools
 
-Na raiz do repositório, execute ./build.sh sltools --no-doc. Extraia o .tgz
+Na raiz do repositório, execute ./build.sh sltools. Extraia o .tgz
 e execute ./install.sh dentro da pasta extraída. Escolha um destino externo
 à pasta de origem e aplique os exports de PYTHONPATH e PATH exibidos ao final.
 
@@ -11,5 +11,5 @@ O fluxo foi exercitado no Linux. O alvo Darwin requer validação.
 
 O manifesto etc/BUILD_FILES no repositório define os módulos distribuídos.
 Os comandos Python em bin/ na raiz do repositório e os estudos em
-rings2cosmo são utilizados a partir do checkout. O README.md na raiz
-descreve o ambiente Python para os fluxos FITS e WCS.
+rings2cosmo são utilizados a partir do checkout. A documentação completa
+está em https://cosmoobs.github.io/SLtools/.

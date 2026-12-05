@@ -16,8 +16,8 @@ compute_nfw_lens_parameters: compute_nfw_lens_parameters.cpp
 
 module_lnx: $(SRCS) $(INTERFACE)
 	swig $(SWIGOPT) $(INTERFACE)
-	g++ -Wall -lm -fpic -c $(SRCS) $(WRAPFILE) -I"$(PYTHONINC)"
-	g++ -shared $(COBJS) $(WRAPOBJ) -o $(MODULE)
+	g++ -Wall -fpic -c $(SRCS) $(WRAPFILE) -I"$(PYTHONINC)"
+	g++ -shared $(COBJS) $(WRAPOBJ) -o $(MODULE) -lm
 
 module_mac: $(SRCS) $(INTERFACE)
 	swig $(SWIGOPT) $(INTERFACE)

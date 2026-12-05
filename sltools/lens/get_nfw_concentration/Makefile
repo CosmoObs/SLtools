@@ -17,7 +17,7 @@ get_nfw_concentration: rand.c get_nfw_concentration.c
 module_lnx: $(SRCS) $(INTERFACE)
 	swig $(SWIGOPT) $(INTERFACE)
 	gcc -Wall -fpic -c $(SRCS) $(WRAPFILE) -I"$(PYTHONINC)"
-	gcc -lm -shared $(COBJS) $(WRAPOBJ) -o $(MODULE)
+	gcc -shared $(COBJS) $(WRAPOBJ) -o $(MODULE) -lm
 
 module_mac: $(SRCS) $(INTERFACE)
 	swig $(SWIGOPT) $(INTERFACE)

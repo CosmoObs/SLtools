@@ -11,7 +11,7 @@ for module in get_nfw_concentration compute_nfw_lens_parameters; do
     make -C "lens/$module" clean
     make -C "lens/$module" "$target"
 done
-read -r -p "Install SLtools under [${HOME}/lib]? " prefix
+read -r -p "Install SLtools under [${HOME}/lib]? " prefix || true
 prefix=${prefix:-"$HOME/lib"}
 mkdir -p "$prefix"
 prefix=$(cd "$prefix" && pwd -P)

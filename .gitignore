@@ -1,6 +1,28 @@
+# Python
 *.pyc
-*~
-
-.venv/
 __pycache__/
+.venv/
+
+# Editores e Jupyter
+*~
+*.bak
+*.bkp
+.ipynb_checkpoints/
+
+# Compilação nativa
+*.o
+*.so
+*.dylib
+build/
+sltools/models/pseudo_elliptical/siep/rgl
+
+# Distribuição e documentação geradas
 sltools-v*.tgz
+site/
+
+# Saídas de make e SWIG das extensões NFW
+sltools/lens/*/*_wrap.c
+sltools/lens/get_nfw_concentration/get_nfw_concentration
+sltools/lens/get_nfw_concentration/get_nfw_concentration.py
+sltools/lens/compute_nfw_lens_parameters/compute_nfw_lens_parameters
+sltools/lens/compute_nfw_lens_parameters/compute_nfw_lens_parameters.py
