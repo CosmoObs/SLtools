@@ -112,7 +112,7 @@ def histbox(data,nbins=None,outliers=True,legend=None,xlabel="X",ylabel="Normed 
         return width;
     ##
     if not nbins:
-        _dat = np.asarray(_dat);
+        _dat = np.asarray(data);
         _w = binswidth(_dat.ravel());
         _min = _dat.ravel().min();
         _max = _dat.ravel().max();
@@ -145,7 +145,7 @@ def histbox(data,nbins=None,outliers=True,legend=None,xlabel="X",ylabel="Normed 
         xmax.extend(_wsk[i+1].get_xdata());
     
     # HISTOGRAM
-    num,bin,p = ax2.hist(data,bins=nbins,normed=True,rwidth=0.8,label=legend,color=colors[:ND],align='mid',histtype='bar',alpha=0.5,linewidth=1)#,range=xrange);
+    num,bin,p = ax2.hist(data,bins=nbins,density=True,rwidth=0.8,label=legend,color=colors[:ND],align='mid',histtype='bar',alpha=0.5,linewidth=1)#,range=xrange);
     
     # Adjust the plots
     fig.subplots_adjust(hspace=0);

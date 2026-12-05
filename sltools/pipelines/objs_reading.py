@@ -61,24 +61,6 @@ def correlate_SEtables(filenames,centroids):
 
     return new_tbhdu;
     
-# ---
-
-def tabled_images(tbhdu_tbm, x='X', y='Y', filename='filename'):
-    """ Read objects from inside the given table HDU
-    
-    Already segmented, and object images filenames given by column
-    'filename', 'x' and 'y' values will be used to search for the
-    corresponding object pixels and ID in "segmentation" image.
-    """
-
-    filenames = tbhdu_tbm.data.field(filename);
-    centroids = list(zip(tbhdu_tbm.data.field(x),tbhdu_tbm.data.field(y)));
-
-        # Access the objID (only) image,
-#        _otmp, _htmp = imcp.segstamp( segimg, objID=objID, hdr=hdr, objimg=None, increase=4, relative_increase=True );
-
-    return
-    
 #    return {'IDs' : objIDs, 'images' : objs, 'headers' : hdrs};
 
 

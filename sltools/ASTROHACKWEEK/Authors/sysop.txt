@@ -1,3 +1,0 @@
-build.sh
-doc/doxygen.cfg
-io/teste_cron.py

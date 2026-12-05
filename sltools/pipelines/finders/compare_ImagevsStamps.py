@@ -15,9 +15,9 @@ import re;
 import sltools;
 from sltools.catalog import ascii_data as asc;
 from sltools.catalog import fits_data as fts;
-from sltools.image import imcp,segobjs,combine;
+from sltools.image import imcp,combine;
 from sltools.image import sextractor;
-from sltools.pipelines import table_matching as tbmtch;
+from sltools.catalog import table_matching as tbmtch;
 
 # ---
 

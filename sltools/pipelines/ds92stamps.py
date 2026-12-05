@@ -21,7 +21,7 @@ import logging;
 
 #from sltools.io import check_dependencies as ckdep;
 from sltools.image import sextractor as se;
-from sltools.image import segobjs;
+from sltools.image import segmentation_ids as segobjs;
 from sltools.image import imcp;
 from sltools.catalog import fits_data as fts;
 from sltools.catalog import ascii_data as asc;
@@ -66,7 +66,7 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
     
     if (segimg!=None):
         logging.info("Segmentation image given, looking for objects for each (x,y) on it.");
-        objIDs = [ segobjs.centroid2ID(segimg,_xy) for _xy in XY ];
+        objIDs = [ segobjs.centroid2id(segimg,_xy) for _xy in XY ];
     else:
         logging.info("No segmentation image given.");
         objIDs = [0]*len(XY);

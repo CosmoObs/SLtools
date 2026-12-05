@@ -15,6 +15,8 @@ import csv
 import re
 import string
 
+import numpy as np
+
 # ---
 def dict_to_csv(columns, fieldnames=[], filename='cat.csv', mode='w', delimiter=','):
     """
@@ -54,12 +56,14 @@ def dict_to_csv(columns, fieldnames=[], filename='cat.csv', mode='w', delimiter=
         fieldnames = list(dictionary.keys())
         
     for k in fieldnames:
-        if type(dictionary[k])!=type([]) and type(dictionary[k])!=type(()):
+        if isinstance(dictionary[k], (list, tuple, np.ndarray)):
+            dictionary[k] = list(dictionary[k])
+        else:
             dictionary[k] = [dictionary[k]]
         
     logging.debug("Fields being written to (csv) catalog: %s",fieldnames)
     
-    max_leng = max([ len(dictionary[k])  for k in fieldnames if type(dictionary[k])==type([]) ])
+    max_leng = max([ len(dictionary[k])  for k in fieldnames ])
 
     for k in fieldnames:
         leng = len(dictionary[k])
