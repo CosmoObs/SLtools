@@ -19,7 +19,7 @@ uv run --locked --group docs zensical build --clean --strict
 
 ## Publicação
 
-O workflow `.github/workflows/docs.yml` gera o site em cada pull request e publica em <https://cosmoobs.github.io/SLtools/> a cada push na `master`. Na primeira vez, um administrador do repositório precisa escolher **GitHub Actions** em *Settings → Pages → Build and deployment → Source*.
+O workflow `.github/workflows/docs.yml` gera o site em cada pull request e publica em <https://cosmoobs.github.io/SLtools/> a cada push na `main`. A fonte de publicação, **GitHub Actions**, fica em *Settings → Pages → Build and deployment → Source*.
 
 ## Escrever docstrings
 

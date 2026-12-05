@@ -2,7 +2,7 @@ name: Documentação
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -25,8 +25,8 @@ jobs:
           path: site
 
   deploy:
-    # Publica apenas a partir da master; em pull requests o job build só valida o site.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    # Publica apenas a partir da main; em pull requests o job build só valida o site.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
