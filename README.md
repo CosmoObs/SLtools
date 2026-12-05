@@ -2,43 +2,39 @@
 
 Rotinas de pesquisa em lentes gravitacionais fortes: imagens e coordenadas FITS, catálogos, detecção de arcos, modelos de lentes NFW e inferência cosmológica com o Rings2Cosmo.
 
-📖 **Documentação:** <https://cosmoobs.github.io/SLtools/> (fonte em [`docs/`](docs/))
+📖 **Documentação:** <https://cosmoobs.github.io/SLtools/>
 
-## Início rápido
+## Instalação
 
 ```bash
+git clone https://github.com/CosmoObs/SLtools.git
+cd SLtools
 uv sync --locked
+```
+
+O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy e instala `sltools` em modo editável. Programas externos (SExtractor, PSFEx, SWIG) e bibliotecas usadas por módulos específicos estão listados em [Instalação](https://cosmoobs.github.io/SLtools/instalacao/).
+
+## Funcionalidades
+
+| Funcionalidade | O que faz | Onde |
+| --- | --- | --- |
+| Máscara FITS | Substitui por um valor os pixels selecionados por uma imagem-máscara | `bin/mask.py` |
+| Recortes | Recorta uma imagem FITS em torno de um centro em pixels ou em graus e ajusta o WCS do recorte | `bin/imcp.py`, `sltools.image.imcp.cutout` |
+| Conversão pixel ↔ céu | Converte entre pixels FITS e (RA, Dec) usando o WCS do cabeçalho | `sltools.coordinate.wcs_conversion` |
+| SExtractor | Roda o SExtractor em uma ou várias imagens; gera segmentação e imagem de objetos | `bin/sextractor.py` |
+| Selos por objeto | Extrai o selo de um objeto a partir da segmentação do SExtractor | `bin/segobj2pstamp.py` |
+| PSFEx | Modela a PSF de uma imagem a partir de um catálogo do SExtractor | `bin/psfex.py` |
+| Halos NFW | Calcula a concentração c(M, z) e os parâmetros de lente κ_s e x_s | `sltools/lens/` |
+| Rings2Cosmo | Estima parâmetros cosmológicos com lentes fortes e dispersão de velocidades | `sltools/rings2cosmo/` |
+| Busca de arcos | Detectores de arcos de Horesh e Lenzen e geração de selos para inspeção visual | `sltools/pipelines/` |
+| Inversão de lentes | Ajuste de modelos de lente com Lenstool e Gravlens | `sltools/inversion/` |
+
+Exemplos de uso estão nos [guias](https://cosmoobs.github.io/SLtools/guias/fits-wcs/) e a lista completa de comandos e pacotes em [Ferramentas](https://cosmoobs.github.io/SLtools/ferramentas/).
+
+## Testes
+
+```bash
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy nas versões do [uv.lock](uv.lock) e instala `sltools` em modo editável. Os testes que dependem de SExtractor, PSFEx, SWIG ou compiladores são pulados quando essas ferramentas não estão no `PATH`.
-
-```bash
-# Máscara FITS: zera os pixels selecionados pela máscara
-uv run --locked python bin/mask.py ciencia.fits mascara.fits 0 > ciencia_mascarada.fits
-
-# Modelo de PSF a partir de um catálogo FITS_LDAC do SExtractor
-uv run --locked python bin/psfex.py imagem.cat -c default.psfex
-```
-
-## Estado do código
-
-| Fluxo | Estado |
-| --- | --- |
-| Máscara FITS, conversões WCS, recortes (`imcp`) | Testados |
-| SExtractor com segmentação e selos por objeto | Testados com SExtractor 2.29 |
-| PSFEx | Testado com PSFEx 3.24: FWHM de 3,04 px recuperado para estrelas de 3,0 px |
-| Executáveis e extensões SWIG NFW | Testados; extensões comparadas com os executáveis |
-| Notebooks do Rings2Cosmo | Executam com pandas 3 e NumPy 2; veja o [guia](docs/guias/rings2cosmo.md) |
-| Demais pipelines | Compilam e importam em Python 3; sem validação com dados de referência |
-
-Todos os arquivos Python compilam em Python 3.12. O que foi convertido e o que ainda falta está em [Migração para Python 3](docs/migracao.md).
-
-## Documentação local
-
-```bash
-uv sync --locked --group docs
-uv run --locked --group docs zensical serve   # http://localhost:8000
-```
-
-Veja [Como documentar](docs/documentacao.md) para escrever páginas e docstrings.
+Os testes que dependem de SExtractor, PSFEx, SWIG ou compiladores são pulados quando essas ferramentas não estão no `PATH`.

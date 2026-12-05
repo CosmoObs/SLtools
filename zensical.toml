@@ -21,7 +21,6 @@ nav = [
     "referencia/coordenadas.md",
     "referencia/io.md",
   ] },
-  { "Migração para Python 3" = "migracao.md" },
   { "Como documentar" = "documentacao.md" },
 ]
 

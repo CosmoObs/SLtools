@@ -16,8 +16,7 @@ __pycache__/
 build/
 sltools/models/pseudo_elliptical/siep/rgl
 
-# Distribuição e documentação geradas
-sltools-v*.tgz
+# Documentação gerada
 site/
 
 # Saídas de make e SWIG das extensões NFW

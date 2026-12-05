@@ -10,23 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @unittest.skipUnless(shutil.which("make") and shutil.which("cc"), "requires make and cc")
-class NativeDistribution(unittest.TestCase):
-    def test_packaged_concentration_table(self):
+class NativeExecutable(unittest.TestCase):
+    def test_concentration_table(self):
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / "release"
-            base.mkdir()
-            marker = base / "keep"
-            marker.touch()
-            subprocess.run([ROOT / "build.sh", "sltools", "--no-doc", "-o", base], check=True)
-            self.assertTrue(marker.exists())
-            unpacked = Path(tmp) / "unpacked"
-            unpacked.mkdir()
-            shutil.unpack_archive(str(base) + ".tgz", unpacked, filter="data")
-            package = unpacked / "release"
-            self.assertIn("version=" + (ROOT / "etc/version.txt").read_text().strip(),
-                          (package / "install.sh").read_text())
-            module = package / "lens/get_nfw_concentration"
-            subprocess.run(["make"], cwd=module, check=True)
+            module = Path(tmp) / "get_nfw_concentration"
+            shutil.copytree(ROOT / "sltools/lens/get_nfw_concentration", module)
+            subprocess.run(["make", "-s", "clean"], cwd=module, check=True)
+            subprocess.run(["make", "-s"], cwd=module, check=True)
             # Compute A * log10(M) + B from rows of the shipped Gao table.
             for z, a, b in [(0, -0.138, 2.646), (0.25, -0.1315, 2.509), (3, -0.035, 0.577)]:
                 result = subprocess.run(

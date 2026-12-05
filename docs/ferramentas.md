@@ -38,5 +38,3 @@ As convenções de pixel diferem entre ferramentas. SExtractor, `xy2radec` e `ra
 | `c_sources/`, `numerical_methods/` | Bibliotecas nativas e métodos numéricos |
 | `plot/`, `string/` | Visualização e processamento de texto |
 | `ASTROHACKWEEK/`, `SOGRAS/` | Projetos específicos. `ASTROHACKWEEK` inclui uma cópia histórica de parte do código |
-
-O estado de cada módulo quanto ao Python 3 está em [Migração para Python 3](migracao.md).
