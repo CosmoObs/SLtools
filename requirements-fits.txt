@@ -1,3 +1,0 @@
-# Versions exercised together with Python 3.12.
-astropy==8.0.3
-numpy==2.5.5

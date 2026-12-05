@@ -4,20 +4,23 @@ Biblioteca de pesquisa em lentes gravitacionais fortes. Reúne rotinas de coorde
 
 ## Executar a partir do checkout
 
-O fluxo FITS e WCS foi testado com Python 3.12. Na raiz do repositório, prepare o ambiente e rode a suíte com os comandos abaixo. A exportação de `PYTHONPATH` permite que scripts em `bin/` importem o pacote deste checkout.
+O ambiente da raiz cobre as ferramentas FITS/WCS e a suíte de testes. A partir da raiz do checkout, o uv seleciona Python 3.12 e instala em `.venv/` as versões registradas no lockfile.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-fits.txt
-export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-python -m unittest discover -s tests -v
+uv sync --locked
+uv run --locked python -m unittest discover -s tests -v
+```
+
+Os módulos são carregados a partir do checkout. Para executar scripts em `bin/` que importam `sltools`, inclua a raiz no caminho de importação. O comando abaixo mostra as opções do wrapper de PSFEx.
+
+```bash
+PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" uv run --locked python bin/psfex.py --help
 ```
 
 Para substituir por zero os pixels selecionados por uma máscara FITS, use duas imagens primárias com as mesmas dimensões. Todo valor diferente de zero na máscara seleciona um pixel. A saída binária contém a imagem resultante e seu cabeçalho.
 
 ```bash
-python bin/mask.py ciencia.fits mascara.fits 0 > ciencia_mascarada.fits
+uv run --locked python bin/mask.py ciencia.fits mascara.fits 0 > ciencia_mascarada.fits
 ```
 
 Para obter a posição celeste de um pixel, use o cabeçalho WCS da imagem. A origem das coordenadas de pixel é 1 e os ângulos são dados em graus.
@@ -60,7 +63,7 @@ O atalho histórico `sltools/bin/objsshot.py` foi religado ao pipeline de recort
 
 ## Dependências por fluxo
 
-- **Imagens FITS e coordenadas WCS.** As versões de Astropy e NumPy usadas nos testes estão em [requirements-fits.txt](requirements-fits.txt). Outros módulos de imagem ainda importam PyFITS ou PyWCS ou chamam métodos antigos dessas bibliotecas.
+- **Imagens FITS e coordenadas WCS.** O [pyproject.toml](pyproject.toml) declara as faixas de Astropy e NumPy e o [uv.lock](uv.lock) fixa as versões usadas nos testes, incluindo as dependências transitivas. Outros módulos de imagem ainda importam PyFITS ou PyWCS ou chamam métodos antigos dessas bibliotecas.
 - **Modelos NFW.** A distribuição usa Bash, make, compiladores C/C++, SWIG e cabeçalhos do Python. Para gerar o arquivo, execute `./build.sh sltools --no-doc` na raiz. Extraia o arquivo gerado e execute `./install.sh` na pasta extraída. O instalador imprime os caminhos a exportar. [Instruções de instalação](etc/INSTALL)
 - **Ferramentas externas.** Pipelines específicos chamam SExtractor (`sex`), PSFEx, Gravlens ou os comandos `sky2xy` e `xy2sky` de WCSTools. A instalação desses programas é separada do ambiente Python.
 - **Rings2Cosmo.** O módulo principal importa NumPy, SciPy, Astropy, emcee e corner. A variante `radial_beta` compila a extensão `VDmod` a partir dos fontes C e requer a biblioteca Cuba. [Instalação da extensão](sltools/rings2cosmo/radial_beta/README.md)
