@@ -1,1 +1,1 @@
-from get_nfw_concentration import *
+from .get_nfw_concentration import *

@@ -1,56 +1,27 @@
-#!/usr/bin/env python
-import sys;
+"""Check the programs and Python modules needed by a pipeline."""
 
-"""Check if some system binaries and/or python modules are installed"""
-
-##@package check_dependencies 
-#
-# Verify system dependencies, binaries in your PATH and python modules.
-#
-
-import commands;
+import shutil
+from importlib import import_module
 
 
-#=============================================
-def check_deps( binaries=[], modules=[] ):
-	"""	Check if listed binaries (bin1, bin2) and python modules 
-    (mod1, mod2)  do exist and are executable from current shell.
-
-	Input:
-	 - binaries : [str,]
-        list of binaries ($PATH) to check
-     - modules : [str,]
-        list of modules ($PYTHONPATH) to check
-
-	Output:
-	 - True/False : If all items exist, return True. Otherwise, False
-
-	"""
-
-	check_flag = True;
-
-	if binaries==[]  and  modules==[]:
-		return (True);
+def check_deps(binaries=(), modules=()):
+    """Report each missing dependency and return whether all are available."""
+    available = True
+    for binary in binaries or ():
+        if shutil.which(binary) is None:
+            print(f"Error: {binary} not found.")
+            available = False
+    for module in modules or ():
+        try:
+            import_module(module)
+        except ImportError:
+            print(f"Error: could not import {module} module.")
+            available = False
+    return available
 
 
-	if binaries :
-		for _bin in binaries:
-			_statusoutput = commands.getstatusoutput('which %s' % (_bin));
-			if _statusoutput[0] != 0:
-				print "Error: %s not found." % (_bin);
-				check_flag = False;
-
-	if modules:
-		for _mod in modules:
-			try:
-				__import__(_mod);
-			except ImportError:
-				print "Error: could not import %s module." % (_mod);
-				check_flag = False;
-
-	return check_flag
-
-def check_dependencies( dep_struct={'binaries':[''], 'modules':['']} ):
-    """ DEPRECATED - see check_deps for new format """
-    return check_deps(binaries=dep_struct['binaries'],modules=dep_struct['modules'])
-# ---
+def check_dependencies(dep_struct=None):
+    """Accept the historical mapping with binaries and modules keys."""
+    if dep_struct is None:
+        dep_struct = {}
+    return check_deps(dep_struct.get("binaries", ()), dep_struct.get("modules", ()))

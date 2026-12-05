@@ -1,37 +1,32 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+"""Write a masked primary FITS image to standard output."""
 
-import sys
-import os
 import argparse
-import astropy.io.fits as fits
-import numpy as np
+import sys
 
-parser=argparse.ArgumentParser(description='...')
-parser.add_argument('src', help='Source image')
-parser.add_argument('mask', help='Mask image')
-parser.add_argument('value', type=float, help='Value to be set')
-args = parser.parse_args()
+from astropy.io import fits
 
-def fatal(msg):
-    sys.stderr.write('error: ' + msg + '\n')
-    sys.exit(1)
 
-def getimage(path):
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("src", help="Source FITS image")
+    parser.add_argument("mask", help="FITS mask, nonzero pixels select the source pixels to replace")
+    parser.add_argument("value", type=float, help="Replacement pixel value")
+    args = parser.parse_args()
+
     try:
-        hdus = fits.open(path, memmap=True)
-    except IOError as e:
-        fatal(str(e))
+        with fits.open(args.src, memmap=False) as src, fits.open(args.mask, memmap=False) as mask:
+            image = src[0].data
+            selection = mask[0].data
+            if image is None or selection is None:
+                parser.exit(1, "error: the primary HDUs must contain images\n")
+            if selection.shape != image.shape:
+                parser.exit(1, "error: mask dimensions different than source dimensions\n")
+            image[selection != 0] = args.value
+            src[0].writeto(sys.stdout.buffer, checksum=True)
+    except OSError as error:
+        parser.exit(1, f"error: {error}\n")
 
-    return hdus[0].data, hdus[0].header
 
-src, header = getimage(args.src)
-mask, _ = getimage(args.mask)
-
-if np.shape(mask) != np.shape(src):
-    fatal('mask dimensions different than source dimensions')
-     
-indices = np.where(mask != 0)
-src[indices] = args.value
-
-out = fits.HDUList(fits.PrimaryHDU(data=src, header=header))
-out.writeto(sys.stdout, checksum=True)
+if __name__ == "__main__":
+    main()

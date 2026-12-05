@@ -1,1 +1,1 @@
-../image/objsshot.py
+../pipelines/image2stamps.py

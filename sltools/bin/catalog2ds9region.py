@@ -1,1 +1,1 @@
-../catalog/catalog2ds9region.py
+../pipelines/catalog2ds9region.py

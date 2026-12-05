@@ -1,42 +1,34 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+"""Run PSFEx in a directory containing the input catalog and configuration."""
 
-import sys
-import os
 import argparse
 import subprocess
-from datetime import datetime
+
 from sltools.io.rundir import Rundir
 
-parser=argparse.ArgumentParser(description='A wrapper for PSFex')
-parser.add_argument('catalog', help='Input catalog')
-parser.add_argument('-c', dest='config', help='PSFex config file')
-parser.add_argument('-nproc', default=1,
-    help='Number of cores to use in processing')
-args = parser.parse_args()
 
-def setup(args):
-    rd = Rundir('psfex')
-
-    catalog = rd.link(args.catalog)
-    config = args.config and rd.copy(args.config) or None
-
-    os.chdir(rd.path)
-    return rd.path, catalog, config
-
-def run(catalog, config=None):
-    L = ['psfex']
-
-    if config:
-        L.append('-c')
-        L.append(config)
-    L.append(catalog)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("catalog", help="Input catalog")
+    parser.add_argument("-c", dest="config", help="PSFEx configuration file")
+    parser.add_argument("-nproc", type=int, help="Number of processing threads")
+    args = parser.parse_args()
 
     try:
-        subprocess.check_output(L)
-    except subprocess.CalledProcessError as e:
-        print 'Process error: ', e
-        return
+        rd = Rundir("psfex")
+        catalog = rd.link(args.catalog)
+        command = ["psfex", catalog]
+        if args.config:
+            command.extend(["-c", rd.copy(args.config)])
+        if args.nproc is not None:
+            command.extend(["-NTHREADS", str(args.nproc)])
+        subprocess.run(command, cwd=rd.path, check=True)
+    except OSError as error:
+        parser.exit(1, f"error: {error}\n")
+    except subprocess.CalledProcessError as error:
+        parser.exit(error.returncode, f"PSFEx failed in {rd.path}\n")
+    print(f"Rundir: {rd.path}")
 
-rdir, catalog, config = setup(args)
-run(catalog, config)
-print 'Rundir: ' + rdir
+
+if __name__ == "__main__":
+    main()

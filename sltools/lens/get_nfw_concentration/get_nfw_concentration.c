@@ -193,7 +193,7 @@ float mean_log10c(float m, float z)
 		
 	// linear interpolation of z
 	if (z == config[i].redshift) {
-		f = 0;
+		return config[i].a*logm + config[i].b;
 	} else {
 		f = (z - config[i].redshift)/(config[i+1].redshift - config[i].redshift);
 	}
@@ -279,40 +279,36 @@ float p_logc(float logc, float mean_logc, float sigma_logc)
 void read_config(char* get_nfw_concentration_conf)
 {
 	char buffer[MAX_CONFIG_SIZE];
-	char *p;
-	FILE *fp;
+	FILE *fp = fopen(get_nfw_concentration_conf, "r");
 	read_config_flag = 0;
-	fp = fopen(get_nfw_concentration_conf, "r");
-
 	if (!fp) {
 		fprintf(stderr, "%s error: cannot open configuration file.\n", PROGNAME);
 		exit(1);
 	}
-	memset(buffer,'\0',sizeof(buffer));
-	fread(&buffer, sizeof(buffer), 1, fp);
 
+	count = -1;
+	while (fgets(buffer, sizeof(buffer), fp)) {
+		char *comment = strchr(buffer, '#');
+		if (comment) *comment = '\0';
+		if (buffer[strspn(buffer, " \t\n\r")] == '\0') continue;
 
-	// remove comments from configuration file
-	while (strchr(buffer,'#'))
-		strcpy(buffer, strchr(buffer,'\n')+1);
-
-	// printf("%s \n", buffer);
-
-	count=-1;
-	// # z  A  B MinMass MaxMass Sigma Delta 	
-	do
-	{
-		count++;
-		sscanf(buffer, "%f %f %f %f %f %f %f \n", &config[count].redshift, &config[count].a, &config[count].b, &config[count].min_mass, &config[count].max_mass, &config[count].sigma_logc, &config[count].delta);
-		
-		//printf("%f %f %f %f %f %f %f \n", config[count].redshift, config[count].a, config[count].b, config[count].min_mass, config[count].max_mass, config[count].sigma_logc, config[count].delta);
-
-		p = strchr(buffer, '\n');
-		if (p++) {
-			strcpy(buffer, p);
+		int i = count + 1;
+		if (i >= MAX_CONFIG_LINES ||
+		    sscanf(buffer, "%f %f %f %f %f %f %f", &config[i].redshift,
+		           &config[i].a, &config[i].b, &config[i].min_mass,
+		           &config[i].max_mass, &config[i].sigma_logc, &config[i].delta) != 7) {
+			fprintf(stderr, "%s error: invalid configuration row.\n", PROGNAME);
+			fclose(fp);
+			exit(1);
 		}
-	} while ((strlen(buffer) > 0) && (count < MAX_CONFIG_LINES));	
-
+		count = i;
+	}
+	if (ferror(fp)) {
+		perror(get_nfw_concentration_conf);
+		fclose(fp);
+		exit(1);
+	}
+	fclose(fp);
 	if (count < 1) {
 		fprintf(stderr, "%s error: invalid configuration file.\n", PROGNAME);
 		exit(1);

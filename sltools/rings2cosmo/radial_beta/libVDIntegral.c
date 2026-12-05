@@ -1,11 +1,9 @@
-//gcc -g -shared -Wall -fPIC -I/home/grasi/Tools/Cuba libVDIntegral.c -o libVDIntegral.so -lm -L/home/grasi/Tools/Cuba -lcuba -lgsl -lgslcblas
 #include "VDIntegral.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include "cuba.h"
 #include <float.h>
-#include <gsl/gsl_sf_gamma.h> // flags to GSL -lgsl -lgslcblas
 
 
 
