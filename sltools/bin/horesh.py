@@ -1,1 +1,0 @@
-../pipelines/finders/horesh.py

@@ -232,7 +232,7 @@ def cross_section_computation():
     comp_lens_exact = em.LensComputation(lens_exact)
 
     r_lambda = 10.0
-    # Um conflito de merge de 2015 ficou versionado aqui. Mantido o lado HEAD;
+    # Um conflito de merge de 2012 (commit 165b1c6) ficou versionado aqui. Mantido o lado HEAD;
     # a outra versão usava npts = 41, np.linspace(0.078, 0.15, npts) e
     # np.linspace(0.5, 1.0, npts). Confirme os valores antes de reutilizar.
     npts = 21

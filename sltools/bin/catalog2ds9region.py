@@ -1,1 +1,0 @@
-../pipelines/catalog2ds9region.py

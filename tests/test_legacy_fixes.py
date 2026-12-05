@@ -46,3 +46,13 @@ class LegacyImports(unittest.TestCase):
     def test_segmentation_pipelines_import(self):
         importlib.import_module("sltools.pipelines.ds92stamps")
         importlib.import_module("sltools.pipelines.finders.compare_ImagevsStamps")
+
+
+@unittest.skipUnless(importlib.util.find_spec("scipy"), "requires scipy")
+class CrossSection(unittest.TestCase):
+    def test_sigma_matches_reference(self):
+        # Reference from integrate.quad with epsabs=1e-14, epsrel=1e-13.
+        cs = importlib.import_module("sltools.inversion.pipelines.cross_section_sep")
+        ell = 0.4
+        a, b = np.sqrt(1.0 / (1.0 - ell)), np.sqrt(1.0 - ell)
+        self.assertAlmostEqual(cs.sigma(a, b, 0.1, 10.0) / 6.8990690337e-06, 1.0, delta=1e-9)
