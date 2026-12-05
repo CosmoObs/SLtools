@@ -11,14 +11,14 @@ import math
 
 import matplotlib.pyplot as plt
 
-import constants as cs
-import cosmology
+from . import constants as cs
+from . import cosmology
 
-import functions as fu
-import gravlenspipeline as gp
-import pseudo_elliptical_models as pem
-import radial_models as rm
-import plot_utils as pu
+from . import functions as fu
+from . import gravlenspipeline as gp
+from . import pseudo_elliptical_models as pem
+from . import radial_models as rm
+from . import plot_utils as pu
 
 class SisComp(object):
     def __init__(self, par_file, z_src_in):
@@ -33,7 +33,7 @@ class SisComp(object):
                      #float(fu.extract_parameter(par_file, 'nplan')[0][1])
 
         for j in range(len(self.lens)):
-            for i in self.lens[j].keys():
+            for i in list(self.lens[j].keys()):
                 self.lens[j][i][0] = float( self.lens[j][i][0] )
 
         #print "    SisComp: Using file:", par_file
@@ -123,7 +123,7 @@ class SisComp(object):
 ################################################################################
 
 def composing_sis_test(x_in, y_in, lens, z_src):
-    print "func composing_sis not working properly - use composing_sis"
+    print("func composing_sis not working properly - use composing_sis")
     x_eff = 0;
     y_eff = 0;
 

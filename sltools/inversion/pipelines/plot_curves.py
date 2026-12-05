@@ -6,8 +6,8 @@
 Package to plot caustics and critica curves created by  gravlens or lenstool
 """
 
-from lenstool import plot_curves_lenstool, plot_points, read_images_lenstool
-from gravlenspipeline import GravlensPipeline as GP
+from sltools.inversion.lenstool import plot_curves_lenstool, plot_points, read_images_lenstool
+from sltools.inversion.gravlenspipeline import GravlensPipeline as GP
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -63,7 +63,7 @@ def main_plot_curves_py(plot_show = True):
     for i in args.img_file:
         if (not os.path.isfile(i)):
             is_lenstool_img = False
-            print "File \"" + i + "\" not found."
+            print("File \"" + i + "\" not found.")
 
     is_lenstool_src = os.path.isfile(lenstool_src_file)
 
@@ -83,7 +83,7 @@ def main_plot_curves_py(plot_show = True):
         plot_curves_lenstool(label = 'Lenstool', courves_file = lenstool_file, \
                              plt_show=False)
     if not (is_gravlens_file) and not (is_lenstool_file):
-        print 'error(main_plot_curves_py): no critical line file found'
+        print('error(main_plot_curves_py): no critical line file found')
     if plot_show:
         plt.show()
 if __name__ == '__main__':

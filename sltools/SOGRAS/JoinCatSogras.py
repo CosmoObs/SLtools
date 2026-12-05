@@ -14,10 +14,10 @@ my_path='/home/maria/Area_de_Trabalho/SOAR/clusters_sogras/'
 files=os.listdir(my_path)
 
 # getting .cat files -- photometry 
-clusters= [os.listdir(my_path+files[i]) for i in xrange(len(files))]
+clusters= [os.listdir(my_path+files[i]) for i in range(len(files))]
 clusters_catalog =[]
-for i in xrange(len(clusters)):
-    for j in xrange(len(clusters[0])):
+for i in range(len(clusters)):
+    for j in range(len(clusters[0])):
         if '.cat' in clusters[i][j]:
             clusters_catalog.append(clusters[i][j])
 
@@ -30,7 +30,7 @@ def open_file(filename,filedir,output):
     
     for line in fdata.readlines(): 
         if "#" in line:
-            print line
+            print(line)
             pass
         else:
             f=open(my_path.replace('clusters_sogras','join_cat_sogras')+output,'a')
@@ -39,10 +39,10 @@ def open_file(filename,filedir,output):
     fdata.close()
 
 # outputing in a specific directory
-for i in xrange(len(low_z)):
+for i in range(len(low_z)):
     open_file(low_z[i], low_z[i].replace('_final_phot.cat','/'),'SograsLow_z.txt')
 
-for i in xrange(len(high_z)):
+for i in range(len(high_z)):
     open_file(high_z[i], high_z[i].replace('_final_phot.cat','/'),'SograsHigh_z.txt')
 
 

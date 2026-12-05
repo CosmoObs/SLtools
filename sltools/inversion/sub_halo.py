@@ -12,14 +12,14 @@ import numpy as np
 
 from scipy.integrate import quad
 
-import functions as fu
+from . import functions as fu
 
-import constants as cs
+from . import constants as cs
 
 class SubHalo(object):
 
     def __init__(self):
-        print 'SubHalo: Initializing SubHalo object'
+        print('SubHalo: Initializing SubHalo object')
 
     def giocoli_mass_function(self, m_sub, m_z0):
         n_m0 = 10.0**(-3.03) # normalozation factos
@@ -43,7 +43,7 @@ class SubHalo(object):
 class Gao2004(object):
 
     def __init__(self):
-        print "Gao2004: Initializing Gao2004 object"
+        print("Gao2004: Initializing Gao2004 object")
 
     def sub_abundance(self, m_sub):
         """
@@ -62,7 +62,7 @@ class Gao2004(object):
 class Giocoli2011(object):
 
     def __init__(self):
-        print "Giocoli2011: Initializing Giocoli2011"
+        print("Giocoli2011: Initializing Giocoli2011")
 
     def spatial_distribution(self, x, c_vir):
         cons_1 = (1.0 + self.alpha_coma*c_vir)*x**self.beta_coma

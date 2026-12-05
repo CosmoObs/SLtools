@@ -8,9 +8,8 @@ FIXME - package description
 """
 
 import numpy as np
-import parser as ps
-import functions as fc
-
+from . import parser as ps
+from sltools.inversion import functions as fc
 import argparse
 
 
@@ -45,6 +44,6 @@ if __name__ == '__main__':
 
 
     for i in range(len(data)):
-        print fmt % tuple(fc.flatten([data[i][0:args.position], args.value, \
-                          data[i][args.position:len(data[i])]]))
+        print(fmt % tuple(fc.flatten([data[i][0:args.position], args.value, \
+                          data[i][args.position:len(data[i])]])))
 

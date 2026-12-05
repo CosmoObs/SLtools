@@ -18,7 +18,7 @@ if len(args) < 3:
 
 def getimage(path):
     try:
-        hdulist = pyfits.open(path, memmap = True)
+        hdulist = fits.open(path, memmap = True)
     except IOError as e:
         sys.stderr.write(str(e) + '\n')
         sys.exit(1)
@@ -33,6 +33,6 @@ id = int(args[2])
 pstamp, hdr = imcp.segstamp(seg, id, hdr = hdr, objimg = obj)
 
 outfile = opts.output or ('ps-%d.fits' % id)
-pyfits.writeto(outfile, pstamp, hdr)
+fits.writeto(outfile, pstamp, hdr)
 
-print 'Output file: %s' % outfile
+print('Output file: %s' % outfile)

@@ -6,7 +6,7 @@
 """
 FIXME - package description
 """
-from __future__ import division
+
 
 import astropy.io.fits as pyfits
 import math
@@ -16,8 +16,7 @@ from progress_bar import ProgressBar
 import matplotlib.pylab as plt
 import matplotlib.patches as patches
 import numpy as np
-import functions as fc
-
+from sltools.inversion import functions as fc
 from matplotlib.path import Path
 def plot_rectangle(v1, v2, v3, v4):
     """
@@ -74,7 +73,7 @@ def main_sky_regions():
 
     color = ["b", "r"]
     count = 0
-    for i in dic_areas.keys():
+    for i in list(dic_areas.keys()):
         path = Path(dic_areas[i], codes)
         patch = patches.PathPatch(path, lw=2, facecolor = color[count], \
                                   alpha = 0.1, label = i)
@@ -142,7 +141,7 @@ def plot_obj():
         "/home/gcaminha/utils/catalogs/stripe82_specObj-dr8.fits" )
     spc_data = spc[1].data
     spc_names = spc[1].columns.names
-    print "N-cobjects spc_data =", len(spc_data["PLUG_RA"])
+    print("N-cobjects spc_data =", len(spc_data["PLUG_RA"]))
     #print spc_names
     #for i in range(len(spc_data["PLUG_RA"])):
     #    if gmb_data["PLUG_RA"][i] > 180:
@@ -183,23 +182,23 @@ def plot_obj():
     #print str_out
     for i in range(len(sogras_pos[0])):
         str_out = separator
-        print i, "sogras id = ", sogras_match.keys()[i]
+        print(i, "sogras id = ", list(sogras_match.keys())[i])
         out = min_diff_mask(sogras_pos[0][i], sogras_pos[1][i], \
                        gmb_data["ra"], gmb_data["dec"], tolerance = toll)
 
-        str_out += sogras_match.keys()[i] + separator
+        str_out += list(sogras_match.keys())[i] + separator
 
         # Saving GMB data info #################################################
         if out[0] < toll:
             #print "GMB_DATA - %.2f" % (out[0]), "gmb-OK!"
-            sogras_match[sogras_match.keys()[i]]["GMB"] = out[0]
-            sogras_match[sogras_match.keys()[i]]["GMB_photz"] = \
+            sogras_match[list(sogras_match.keys())[i]]["GMB"] = out[0]
+            sogras_match[list(sogras_match.keys())[i]]["GMB_photz"] = \
                                                     gmb_data["redshift"][out[1]]
             str_out += "%.2f" % (out[0]) + separator
         else:
             #print "GMB_DATA - %.2f" % (out[0])
-            sogras_match[sogras_match.keys()[i]]["GMB"] = -999
-            sogras_match[sogras_match.keys()[i]]["GMB_photz"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["GMB"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["GMB_photz"] = -999
             str_out += "---" + separator
         ########################################################################
 
@@ -210,14 +209,14 @@ def plot_obj():
         # Saving MAX data info #################################################
         if out[0] < toll:
             #print "MAX_DATA - %.2f" % (out[0]), "max-OK!"
-            sogras_match[sogras_match.keys()[i]]["MAX"] = out[0]
-            sogras_match[sogras_match.keys()[i]]["MAX_photz"] = \
+            sogras_match[list(sogras_match.keys())[i]]["MAX"] = out[0]
+            sogras_match[list(sogras_match.keys())[i]]["MAX_photz"] = \
                                                            max_data["Z"][out[1]]
             str_out += "%.2f" % (out[0]) + separator
         else:
             #print "MAX_DATA - %.2f" % (out[0])
-            sogras_match[sogras_match.keys()[i]]["MAX"] = -999
-            sogras_match[sogras_match.keys()[i]]["MAX_photz"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["MAX"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["MAX_photz"] = -999
             str_out += "---" + separator
         ########################################################################
 
@@ -229,14 +228,14 @@ def plot_obj():
         # Saving RED data info #################################################
         if out[0] < toll:
             #print "RED_DATA - %.2f" % (out[0]), "red-OK!"
-            sogras_match[sogras_match.keys()[i]]["RED"] = out[0]
-            sogras_match[sogras_match.keys()[i]]["RED_photz"] = \
+            sogras_match[list(sogras_match.keys())[i]]["RED"] = out[0]
+            sogras_match[list(sogras_match.keys())[i]]["RED_photz"] = \
                                                      redmapper_data["Z"][out[1]]
             str_out += "%.2f" % (out[0]) + separator
         else:
             #print "RED_DATA - %.2f" % (out[0])
-            sogras_match[sogras_match.keys()[i]]["RED"] = -999
-            sogras_match[sogras_match.keys()[i]]["RED_photz"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["RED"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["RED_photz"] = -999
             str_out += "---" + separator
         ########################################################################
 
@@ -247,20 +246,20 @@ def plot_obj():
 
         # Saving SPC data info #################################################
         if out[0] < toll:
-            sogras_match[sogras_match.keys()[i]]["SPC"] = out[0]
-            sogras_match[sogras_match.keys()[i]]["SPEC_Z"] = \
+            sogras_match[list(sogras_match.keys())[i]]["SPC"] = out[0]
+            sogras_match[list(sogras_match.keys())[i]]["SPEC_Z"] = \
                                                      spc_data["Z"][out[1]]
             str_out += "%.2f" % (out[0]) + separator
         else:
             #print "RED_DATA - %.2f" % (out[0])
-            sogras_match[sogras_match.keys()[i]]["SPC"] = -999
-            sogras_match[sogras_match.keys()[i]]["SPEC_Z"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["SPC"] = -999
+            sogras_match[list(sogras_match.keys())[i]]["SPEC_Z"] = -999
             str_out += "---" + separator
         ########################################################################
 
         #print str_out
 
-    dic_keys = sogras_match.keys()
+    dic_keys = list(sogras_match.keys())
     dic_keys.sort()
     for i in dic_keys:
         str_out = separator + i + separator
@@ -297,7 +296,7 @@ def plot_obj():
             str_out += "%.2f" % (sogras_match[i]["SPC"]) + separator
             str_out += "%.2f" % (sogras_match[i]["SPEC_Z"]) + separator
 
-        print str_out
+        print(str_out)
     
 
     # gmb-max match ############################################################
@@ -533,10 +532,10 @@ def min_diff(x_ref, y_ref, x_vec, y_vec):
 
 def plot_hist_fits(names, data, title = ""):
     for i in names:
-        print data[i]
-        print type(data[i][0])
-        print i
-        print len(data[i])
+        print(data[i])
+        print(type(data[i][0]))
+        print(i)
+        print(len(data[i]))
         #if (type(data[i][0]) != str) or (i != "R"):
         if (i != "redshift_code") and (i != "R") and (i != "Agc"):
             plt.hist(data[i])
@@ -545,6 +544,6 @@ def plot_hist_fits(names, data, title = ""):
             plt.show()
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     #main_sky_regions()
     plot_obj()

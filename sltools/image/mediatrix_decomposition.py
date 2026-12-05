@@ -18,9 +18,9 @@ from sltools.geometry.get_extrema_pts import get_extrema_2loops
 from numpy import where
 from math import sin, cos ,sqrt, fabs, atan, tan 
 from pylab import subplot, Rectangle, Arrow, xlim, ylim, ylabel, xlabel, title, savefig, Circle
-from pyfits import getdata
+from astropy.io.fits import getdata
 from sltools.geometry.elementary_geometry import define_perpendicular_bisector, get_distance_from_line_to_point, two_points_to_line,three_points_to_circle
-import imcp
+from . import imcp
 import time
 import aplpy
 import numpy
@@ -58,7 +58,7 @@ def find_keydots (p1,p2,image_pixels,image,keydots,area, method="medium",alpha=1
         indexNext=keydots.index(p2)
     else:
         return keydots
-	
+        
     x1=p1[0]
     x2=p2[0]
     y1=p1[1]
@@ -127,7 +127,7 @@ def find_keydots_c(p1,p2,image_pixels,image,keydots,area, method="medium",alpha=
         indexNext=keydots.index(p2)
     else:
         return keydots
-	
+        
     
     dl=abs(p1-p2)
     #print "complex"
@@ -351,8 +351,8 @@ def find_mediatrix_vectors(points):
          
        
       
-	if(coefficients[0]!=2*atan(1)):
-	    a=tan(coefficients[0])
+        if(coefficients[0]!=2*atan(1)):
+            a=tan(coefficients[0])
             sq_a=a*a
             x_end1=origin_x+(modulus/sqrt(1.+sq_a))
             x_end2=origin_x-(modulus/sqrt(1.+sq_a))
@@ -369,7 +369,7 @@ def find_mediatrix_vectors(points):
         Dend1=get_distance_from_line_to_point(end1,theta_ext,c_ext)
         Dend2=get_distance_from_line_to_point(end2,theta_ext,c_ext)
         if Dend1<Dend2:
-	    end=end1
+            end=end1
         else:
             end=end2
 
@@ -410,7 +410,7 @@ def find_mediatrix_vectors_c(points):
         modulus=abs(points[t]-points[t+1])
            
 
-	if(coefficients[0]!=2*atan(1)):
+        if(coefficients[0]!=2*atan(1)):
             end1=origin + modulus*(cos(coefficients[0]))+modulus*(sin(coefficients[0]))*1j
             end2=origin - modulus*(cos(coefficients[0]))-modulus*(sin(coefficients[0]))*1j
             
@@ -423,7 +423,7 @@ def find_mediatrix_vectors_c(points):
         Dend1=get_distance_from_line_to_point(end1_r,theta_ext,c_ext)
         Dend2=get_distance_from_line_to_point(end2_r,theta_ext,c_ext)
         if Dend1<Dend2:
-	    end=end1
+            end=end1
         else:
             end=end2
 
@@ -586,7 +586,7 @@ def plot_mediatrix_circle_ps(mediatrix_data,ps_name, keydots=False, colors= {'ob
         cir=Circle(xy,r,fc='none',ec='m', zorder=501)
         A.add_patch(cir)
     else:
-        print "impossible to define a circle "
+        print("impossible to define a circle ")
       
 
    
@@ -809,7 +809,7 @@ def plot_mediatrixapl(image_name,_id='', keydots=False,circle=True, save=True, o
             xy=[y_c,x_c]
             FitsPlot.show_circles(y_c, x_c, r, layer=False, zorder=499)
         else:
-            print "impossible to define a circle "
+            print("impossible to define a circle ")
     
 
 
@@ -921,7 +921,7 @@ def plot_mediatrix_circle(mediatrix_data,ps_name, keydots=False, colors= {'objec
         cir=Circle(xy,r,fc='none',ec='m', zorder=501)
         A.add_patch(cir)
     else:
-        print "impossible to define a circle "
+        print("impossible to define a circle ")
       
 
    
@@ -1112,7 +1112,7 @@ def choose_near_point(theta,c,object_pixels,image,method,near_distance):
 
     for i in range(0,len(object_pixels[1])):
         pixel=[object_pixels[0][i],object_pixels[1][i]]
-	D=get_distance_from_line_to_point(pixel,theta,c)
+        D=get_distance_from_line_to_point(pixel,theta,c)
         if(near_distance>=D):
             nearXs.append(object_pixels[0][i])
             nearYs.append(object_pixels[1][i])
@@ -1170,7 +1170,7 @@ def choose_near_point_c(theta,c,object_pixels,image,method,near_distance):
     nearYs= []
     for i in range(0,len(object_pixels[1])):
         pixel=[object_pixels[0][i],object_pixels[1][i]]
-	D=get_distance_from_line_to_point(pixel,theta,c)
+        D=get_distance_from_line_to_point(pixel,theta,c)
         if(near_distance>=D):
             nearXs.append(object_pixels[0][i])
             nearYs.append(object_pixels[1][i])
@@ -1262,6 +1262,6 @@ def get_length_c(points):
     return L	
 
 def width_ellipse(L,Area):
-	W=Area/(atan(1)*L)
-	return W
+        W=Area/(atan(1)*L)
+        return W
 

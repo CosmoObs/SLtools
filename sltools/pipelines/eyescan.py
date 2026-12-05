@@ -59,8 +59,8 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
     rootname = imagefile[:-5]
     
     # Object's centroid will be placed over postamp's central point
-    x_i = shape[0]/2
-    y_i = shape[1]/2
+    x_i = shape[0]//2
+    y_i = shape[1]//2
     x_size,y_size = shape
 
     tbList = []
@@ -72,7 +72,7 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
 
     X = asarray(D_in['x'])
     Y = asarray(D_in['y'])
-    centroids = XY = zip(X,Y)
+    centroids = XY = list(zip(X,Y))
     R = asarray(D_in['size'])
     logging.debug("Centroids: %s",XY)
     if len(XY) == 0:
@@ -83,7 +83,7 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
 
     # For each "centroid":
     #
-    for i in xrange(len(XY)):
+    for i in range(len(XY)):
 
         logging.info("Process %s, point: %s",i,XY[i])
         
@@ -91,7 +91,7 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
         #
         obj,hdr = imcp.cutout(img,hdr,xo=X[i],yo=Y[i],x_size=x_size,y_size=y_size)
         file_i = rootname+"_pstamp_"+str(X[i])+"_"+str(Y[i])+".fits"
-        pyfits.writeto(file_i,obj,hdr,clobber=True)
+        pyfits.writeto(file_i,obj,hdr,overwrite=True)
 
         logging.info("Snapshot %s created",file_i)
         flList.append(file_i)
@@ -112,7 +112,7 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
         # the nearest object is taken in place; and if the IDs do not match and non-zero
         # valued just an warning is printed to "debug" level.
         #
-        centroids_sex = zip(cathdu.data.field('X_IMAGE'),cathdu.data.field('Y_IMAGE'))
+        centroids_sex = list(zip(cathdu.data.field('X_IMAGE'),cathdu.data.field('Y_IMAGE')))
         [ logging.debug("SE Centroids: %s",_c) for _c in centroids_sex ]
 
         nrst_indx_dist = tbmtch.nearest_neighbour([centroids[i]],centroids_sex)
@@ -133,27 +133,27 @@ def run(regionfile, imagefile, args={}, preset='', shape=(100,100), tablefile="o
         
         arc_i = rootname+"_nrstArc_"+str(X[i])+"_"+str(Y[i])+".fits"
         arc = imcp.select(segimg,obj,objID)
-        pyfits.writeto(arc_i,arc,hdr,clobber=True)
+        pyfits.writeto(arc_i,arc,hdr,overwrite=True)
 
 
     # Create output table
     new_tbhdu = tbList[0]
-    for i in xrange(1,len(tbList)):
+    for i in range(1,len(tbList)):
         new_tbhdu = fts.extend_tbHDU(new_tbhdu,tbList[i])
 
     tb_flList = fts.dict_to_tbHDU({'filename':flList})
     new_tbhdu = fts.merge_tbHDU(new_tbhdu,tb_flList)
 
     tablefile = rootname+"_arcscat.fits"
-    new_tbhdu.writeto(tablefile,clobber=True)
+    new_tbhdu.writeto(tablefile,overwrite=True)
 
     return
 
 # ---
 if __name__ == '__main__':
     if len(sys.argv) < 3:
-        print "Usage:\n   %s  <RegionFile.reg> <Image.fits>" % (os.path.basename(sys.argv[0]));
+        print("Usage:\n   %s  <RegionFile.reg> <Image.fits>" % (os.path.basename(sys.argv[0])));
         sys.exit(0);
     run(sys.argv[1],sys.argv[2]);
-    print "Done."
+    print("Done.")
     

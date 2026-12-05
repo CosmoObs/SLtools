@@ -6,7 +6,7 @@ import logging
 """Python interface fo Lenzen's arc detector"""
 
 import astropy.io.fits as pyfits
-import ConfigParser
+import configparser
 import re
 
 from sltools.catalog import ascii_data
@@ -80,7 +80,7 @@ class Config(dict):
     def set(self,section,key,value):
         """ = """
         sec = self[section]
-        if not sec.has_key(key):
+        if key not in sec:
             logging.error("Key %s not found in section %s" % (key,section))
             return
         sec[key] = str(value)
@@ -97,7 +97,7 @@ class Config(dict):
         
     def read_config(self,configfile):
         """ Returns a dictionary containing config sec->key:val structure """
-        parser = ConfigParser.ConfigParser()
+        parser = configparser.ConfigParser()
         parser.optionxform = str
         cfg = open(configfile);
         self.__head_lines__(cfg)
@@ -107,7 +107,7 @@ class Config(dict):
         for section in parser.sections():
             sec = self[section.upper()]
             for k,v in parser.items(section):
-                sec[k.capitalize()] = re.sub('\s+','',re.sub('#.*','',v))
+                sec[k.capitalize()] = re.sub('\\s+','',re.sub('#.*','',v))
         cfg.close()
     
     def write_config(self,filename='input.par'):
@@ -250,17 +250,17 @@ def process_output(imgfile,catfile,clean=False):
         Catout = fits_data.sample_entries(Catin,ecc=0.7)
         Catout.name = "Lenzen_arcsfound"
         finalcat = catalog_file[:-4]+'.fits'
-        Catout.writeto(finalcat,clobber=True)
+        Catout.writeto(finalcat,overwrite=True)
         
         # Image
         img = ndimage.imread('data/result.ppm')
         comb = np.maximum(img[...,0],img[...,1])
         diff = img[...,2] - comb
-        pyfits.writeto(finalimg,diff[::-1],clobber=True)
+        pyfits.writeto(finalimg,diff[::-1],overwrite=True)
         
     else:
         blank_array = np.zeros((y_size,x_size))
-        pyfits.writeto(finalimg,blank_array,clobber=True)
+        pyfits.writeto(finalimg,blank_array,overwrite=True)
     
     if clean:
         os.system('rm -rf temp/ %s %s' % (imgfile,catfile));

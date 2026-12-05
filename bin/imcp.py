@@ -93,14 +93,14 @@ if opts.segimg:
     seghdu = pyfits.open(opts.segimg, memmap = True)
     seg = seghdu[0].data
     hdr = seghdu[0].header
-    print(opts.segimg)
+    print((opts.segimg))
 
     if prefix == '':
         prefix = 'pstamp'
 
     for i in range(len(IDs)):
       outpath = '%s_%s.fits' % (prefix, IDs[i])
-      print opts.segimg, infits
+      print(opts.segimg, infits)
 
       image, header = imcp.segstamp(seg, IDs[i], objimg = image,
           hdr = hdr, increase = opts.incr, relative_increase = opts.rel_incr)
@@ -118,7 +118,7 @@ else:
 
     x = args[1]
     y = args[2]
-    dx, dy = string.split(opts.shape, sep = ',')
+    dx, dy = opts.shape.split(sep = ',')
 
     image, header = imcp.cutout(image, hdr = hdr, coord_unit = coord_unit,
         xc = x, yc = y, size_unit = size_unit, x_size = dx, y_size = dy)

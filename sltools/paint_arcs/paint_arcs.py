@@ -327,19 +327,19 @@ def paint_arcs(params,pix_scale):
 
     hdr = hdu.header
 
-    hdr.update('ALW',params[0],comment='Arc lenght-width ratio')
-    hdr.update('ARC',params[3],comment='Arc curvature radius (arcsec)')
-    hdr.update('ATHETA',params[4],comment='Arc theta (degree)')
-    hdr.update('AMAG',mag,comment='Arc magnitude')
-    hdr.update('MAG_ZPT',mag_zpt,comment='Zero point magnitude')	
-    hdr.update('NINDEX',params[1],comment='Arc Sersic profile index')
-    hdr.update('RE',params[2],comment='Arc Sersic effective radius (arcsec)')
-    hdr.update('XARC',ps_size/2.+1.,comment='Arc x center')
-    hdr.update('YARC',ps_size/2.+1.,comment='Arc y center')
+    hdr['ALW'] = (params[0], 'Arc lenght-width ratio')
+    hdr['ARC'] = (params[3], 'Arc curvature radius (arcsec)')
+    hdr['ATHETA'] = (params[4], 'Arc theta (degree)')
+    hdr['AMAG'] = (mag, 'Arc magnitude')
+    hdr['MAG_ZPT'] = (mag_zpt, 'Zero point magnitude')	
+    hdr['NINDEX'] = (params[1], 'Arc Sersic profile index')
+    hdr['RE'] = (params[2], 'Arc Sersic effective radius (arcsec)')
+    hdr['XARC'] = (ps_size/2.+1., 'Arc x center')
+    hdr['YARC'] = (ps_size/2.+1., 'Arc y center')
     
-    hdr.update('ASIG',signal_total,comment='Total signal of the arc (from the input)')
-    hdr.update('ASIGDIST',s_sum,comment='Signal of the arc distributed by PaintArcs')
-    hdr.update('FLUXERR',error,comment='Error on the distributed arc flux')
+    hdr['ASIG'] = (signal_total, 'Total signal of the arc (from the input)')
+    hdr['ASIGDIST'] = (s_sum, 'Signal of the arc distributed by PaintArcs')
+    hdr['FLUXERR'] = (error, 'Error on the distributed arc flux')
     
     return hdu
 	

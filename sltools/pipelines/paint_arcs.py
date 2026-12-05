@@ -6,8 +6,8 @@
 # =====================================================
  
 import math
-import convolve 
-import add_noise
+from sltools.image import convolve
+from sltools.image import add_noise
 import numpy as np 
 import paint_arcs_v1_1 as pa
 import astropy.io.fits as pyfits

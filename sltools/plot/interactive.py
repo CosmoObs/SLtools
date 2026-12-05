@@ -4,7 +4,7 @@ import sys;
 import os;
 import astropy.io.fits as pyfits;
 from pylab import *;
-from pywcs import WCS;
+from astropy.wcs import WCS;
 
 # SLTOOLS:
 from sltools.image import imcp;
@@ -22,11 +22,11 @@ class CoordPoints:
         self.xlist.append(event.xdata)
         self.ylist.append(event.ydata)
     def xy_coords(self):
-        return zip(self.xlist, self.ylist)
+        return list(zip(self.xlist, self.ylist))
     def dg_coords(self,hdr):
         pw = WCS(header=hdr)
-        _x, _y = pw.wcs_pix2sky(self.xlist, self.ylist, 1)
-        return zip(list(_x), list(_y))
+        _x, _y = pw.wcs_pix2world(self.xlist, self.ylist, 1)
+        return list(zip(list(_x), list(_y)))
 
 # -----
 
@@ -48,9 +48,9 @@ def click(image,hdr):
     show();
     disconnect(cid);
 
-    x, y = zip(*clk.xy_coords());
+    x, y = list(zip(*clk.xy_coords()));
     if (hdr):
-        ra, dec = zip(*clk.dg_coords(hdr));
+        ra, dec = list(zip(*clk.dg_coords(hdr)));
     else:
         ra = dec = None;
 
@@ -84,7 +84,7 @@ def select_objects(segimg, objimg, centroids, header=None):
         if ( objid != 0 ):
             objIDs.append(objid);
         else:
-            print >> sys.stdout, "No objects were identified for (x=%s,y=%s) position." % (xo,yo);
+            print("No objects were identified for (x=%s,y=%s) position." % (xo,yo), file=sys.stdout);
 
     # Read out the objects recognized from images..
     #
@@ -102,7 +102,7 @@ def write_results(images=[], headers=[], IDs=[], out_rootname='out_'):
     for i in range( len(IDs) ):
 
         outname = out_rootname+"%03d.fits" % (IDs[i]);
-        print >> sys.stdout, "Writing object (id: %s) image:  %s ..." % (IDs[i],outname);
+        print("Writing object (id: %s) image:  %s ..." % (IDs[i],outname), file=sys.stdout);
         os.system( 'rm %s &> /dev/null' % (outname) );
         pyfits.writeto( outname, images[i], headers[i] );
 
@@ -125,7 +125,7 @@ def generate_catalogues(fits_image, objects=[], headers=[], objIDs=[], cat_dir='
     if (len(objects) != len(headers)  or  len(objects) != len(objIDs)):
         return False;
 
-    img_rootname = string.join( string.split(fits_image, sep=".")[:-1], sep="." );
+    img_rootname = ".".join( fits_image.split(sep=".")[:-1] );
     
     # Set the output directory based on given image name if not('') was given..
     #
@@ -185,7 +185,7 @@ def run(fits_image, preset='', use_header=True):
     dec = _dic['dec'];
     del _dic;
     
-    centroids = zip(x,y);
+    centroids = list(zip(x,y));
     
     # Segment image with Sextractor..
     #
@@ -212,11 +212,11 @@ def run(fits_image, preset='', use_header=True):
 if __name__ == "__main__" :
 
     if (len(sys.argv) < 3):
-        print "Usage: \n   %s  <fits_image_file>  {HST,DC4,DC5,CFHT,none}" % (sys.argv[0]);
+        print("Usage: \n   %s  <fits_image_file>  {HST,DC4,DC5,CFHT,none}" % (sys.argv[0]));
         sys.exit(1);
 
     out = run(sys.argv[1],sys.argv[2]);
 
     write_results(images=out['images'], headers=out['headers'], IDs=out['IDs']);
     
-    print >> sys.stdout, "Done.";
+    print("Done.", file=sys.stdout);

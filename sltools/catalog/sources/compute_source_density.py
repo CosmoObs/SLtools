@@ -25,7 +25,7 @@ def future_compute_source_density(zS, delta_zS, source_catalog):
 	"""
 	UDF = source_catalog;
 	X = open_fits_catalog(UDF)
-	z = get_fits_data(X,'z').values()
+	z = list(get_fits_data(X,'z').values())
 	zs = []
 	for i in range(len(z[0])):
 		if z[0][i]>= (zS-delta_zS/2.0) and z[0][i]< (zS+delta_zS/2.0): 

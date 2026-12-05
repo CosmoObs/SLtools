@@ -7,10 +7,9 @@
 FIXME - package description
 """
 
-import compute_projmass
-import lenstool
-import functions
-
+from . import compute_projmass
+from sltools.inversion import lenstool
+from sltools.inversion import functions
 import os
 import numpy as np
 import matplotlib.pylab as plt
@@ -28,7 +27,7 @@ def main_compute_proj_mass_statistic():
      -
     #FIXME - finish documentation
     """
-    print "Hello world! from main_compute_proj_mass_statistic()"
+    print("Hello world! from main_compute_proj_mass_statistic()")
 
     directory = "/home/gcaminha/Programs/gbclib/runs/test/proj_mass/1err0.0_ell0.2_vdisp500.0/"
 
@@ -51,12 +50,12 @@ def main_compute_proj_mass_statistic():
             im_file.append(i)
 
     for i in range(len(im_file)):
-        print best_file[i], im_file[i]
+        print(best_file[i], im_file[i])
         lens = functions.extract_second_identifiers(directory + best_file[i], \
                                                     "potentiel")
         lens_im = functions.extract_second_identifiers(directory + im_file[i], \
                                                     "potential")
-        print lens
+        print(lens)
 #        print dir(args)
         lenstool.compute_kappa_map(lens, 50, 1)
         os.system("lenstool kappa_map.par -n")
@@ -76,5 +75,5 @@ def main_compute_proj_mass_statistic():
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_compute_proj_mass_statistic()

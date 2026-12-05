@@ -7,7 +7,7 @@ import os
 
 import numpy as np
 
-import functions as fc
+from . import functions as fc
 
 import random as rd
 
@@ -179,7 +179,7 @@ def load_moka_data(plt_show = False):
 
 
     if os.path.exists("axes.d") and os.path.exists("projection.d"):
-        print ".d files exist"
+        print(".d files exist")
 
     nfw_info_path = "nfw_info.dat"
     nfw_data = { "kappa_s" : \

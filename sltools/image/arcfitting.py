@@ -20,7 +20,7 @@
 #
 #
 #
-from __future__ import division
+
 import os
 from numpy import *
 import math
@@ -301,7 +301,7 @@ def find_n_scan(params,n_ini,n_fin,n_n):
 	'''
 	
 
-	print "find n scan"
+	print("find n scan")
 	m = minuit.Minuit(chi2)
 
 	m.values["x0"] = params[0]
@@ -316,7 +316,7 @@ def find_n_scan(params,n_ini,n_fin,n_n):
 	m.scan(("n",n_n,n_ini,n_fin))
 
 	n_scan = m.values["n"]
-	print n_scan
+	print(n_scan)
 	return n_scan
 
 
@@ -339,7 +339,7 @@ def find_n_migrad(params,n_scan):
 	'''
 
 
-	print "find n migrad"
+	print("find n migrad")
 	m = minuit.Minuit(chi2,fix_x0 = True, fix_y0 = True,fix_rc = True, fix_ellip = True,fix_I0 = True, fix_re = True,fix_theta0 = True)
 
 	m.values["x0"] = params[0]
@@ -379,7 +379,7 @@ def find_best_fit(params,nf):
 	
 	'''
 
-	print "find best fit params"
+	print("find best fit params")
 	m = minuit.Minuit(chi2,fix_n = True)
 
 	m.values["x0"] = params[0]
@@ -427,7 +427,7 @@ def find_best_fit_all(params,nf):
 	
 	'''
 
-	print "find best fit params all"
+	print("find best fit params all")
 	m = minuit.Minuit(chi2)
 
 	m.values["x0"] = params[0]
@@ -481,9 +481,9 @@ for line in file_in.readlines():
 	if "#" in line:
 		continue
 	
-	image_name = string.split(line)[0]
-	print "\n"
-	print image_name
+	image_name = line.split()[0]
+	print("\n")
+	print(image_name)
 
 	image_root, image_extension = os.path.splitext(image_name)
 	
@@ -511,7 +511,7 @@ for line in file_in.readlines():
 	params_new,chi2_min = find_best_fit(params,nf[1])
 
 	for i in range(2,1000):
-		print i
+		print(i)
 
 		n_ini = nf[i-1] - 0.5 * nf[i-1]
 	
@@ -533,10 +533,10 @@ for line in file_in.readlines():
 			break
 	
 
-	print params_new,nf[-1]
+	print(params_new,nf[-1])
 
-	print image_name, params_new[3],nf[-1],params_new[5],params_new[2],params_new[6],params_new[0],params_new[1],params_new[4]
-	print "chi2 min: %f" %chi2_min
+	print(image_name, params_new[3],nf[-1],params_new[5],params_new[2],params_new[6],params_new[0],params_new[1],params_new[4])
+	print("chi2 min: %f" %chi2_min)
 	output_file.write("%s %s %s %s %s %s %s %s %s %s" %(image_name,params_new[0],params_new[1],params_new[2],params_new[3],params_new[4],params_new[5],params_new[6],nf[-1],chi2_min))
 
 

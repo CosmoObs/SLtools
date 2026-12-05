@@ -9,8 +9,8 @@ Package to automate some aplocations of gravlens
 
 
 from math import sqrt
-from cosmology import CosmologyLcdm
-from functions import extract_parameter, modulus, extract_second_identifiers
+from .cosmology import CosmologyLcdm
+from .functions import extract_parameter, modulus, extract_second_identifiers
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -42,9 +42,9 @@ class GravlensPipeline(object):
          - NONE
         """
 
-        print '__ell_pot = '#, self.__ell_gravlens
-        print '__b_sis = '#, self.__b_sis
-        print '__z_lens = ', self.__z_lens
+        print('__ell_pot = ')#, self.__ell_gravlens
+        print('__b_sis = ')#, self.__b_sis
+        print('__z_lens = ', self.__z_lens)
 ################################################################################
     def read_gravlens_src(self, mag_min = 0):
         """
@@ -274,7 +274,7 @@ class GravlensPipeline(object):
         extract_parameter(file_in = self.__par_file, identifier = 'nlens')
         nlens = int(nlens[0][0])
 
-        print nplan
+        print(nplan)
 
         gravlens_profil = []
         gravlens_ellipticity = []
@@ -387,7 +387,7 @@ class GravlensPipeline(object):
         file_opened.write(str_out)
         #-----------------------------------------------------------------------
 
-        print all_identifiers
+        print(all_identifiers)
 
         for i in range(nlens):
             #print i

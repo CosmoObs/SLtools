@@ -12,7 +12,7 @@ import shutil
 
 import numpy as np
 
-import functions as fc
+from . import functions as fc
 
 import astropy.io.fits as pyfits
 
@@ -22,11 +22,11 @@ import math
 #FIXME - not tested yet
 if not fc.is_X_running():
     import matplotlib
-    matplolib.use('agg')
+    matplotlib.use('agg')
 
 import matplotlib.pyplot as plt
 
-from functions import extract_parameter #FIXME use: import functions as fc
+from .functions import extract_parameter #FIXME use: import functions as fc
 
 
 
@@ -66,7 +66,7 @@ def generate_par_curves(lenses_vec, args, file_par = 'generate_curves.par'):
     for i in range(len(lenses_vec)):
         string_out = 'potential ' + str(i) + '\n'
         file_par_open.write(string_out)
-        for keys in lenses_vec[i].keys():
+        for keys in list(lenses_vec[i].keys()):
             string_out = '        ' + keys + ' ' + str(lenses_vec[i][keys]) + \
                          '\n' 
             file_par_open.write(string_out)
@@ -143,7 +143,7 @@ def generate_par_images(lenses_vec, file_par = 'generate_images.par'):
     for i in range(len(lenses_vec)):
         string_out = 'potential ' + str(i) + '\n'
         file_par_open.write(string_out)
-        for keys in lenses_vec[i].keys():
+        for keys in list(lenses_vec[i].keys()):
             string_out = '        ' + keys + ' ' + str(lenses_vec[i][keys]) + \
                          '\n' 
             file_par_open.write(string_out)
@@ -296,7 +296,7 @@ def generate_arcs_lenstool(source, lenses_vec, z_source = 2.0):
     Output:
      - NONE
     """
-    print 'generate_arcs_lenstool in implementation'
+    print('generate_arcs_lenstool in implementation')
 
     x_list = [row[0] for row in source]
     y_list = [row[1] for row in source]
@@ -367,7 +367,7 @@ def write_multfile(image_coords, source_z, file_name = 'multfile.in'):
     Output:
      - NONE
     """
-    print 'write_multfile'
+    print('write_multfile')
     file_in = open(file_name, 'w')
     file_in.write('#REFERENCE 3  0.0 0.0\n')
 
@@ -391,7 +391,7 @@ def write_src_multfile(src_coords, args, file_name = 'source.mul',):
     Output:
      - NONE
     """
-    print 'write_src_multfile'
+    print('write_src_multfile')
     file_in = open(file_name, 'w')
     file_in.write('#REFERENCE 3  0.0 0.0\n')
 
@@ -447,7 +447,7 @@ def read_inversion_info(file_dic):
     #print_file_test = open('file_test.txt','w')
 
     if not ( check_inversion_files(file_dic) ):
-        print 'error(read_inversion_info): problem with lenstool file names'
+        print('error(read_inversion_info): problem with lenstool file names')
         return 0
     
     file_generate_arcs = file_dic['file_generate_arcs']
@@ -496,7 +496,7 @@ def read_inversion_info(file_dic):
                  'best_fit_lens' : info_best_fit, \
                  'rmsi_mean' : rmsi_mean, \
                  'rmss_mean' : rmss_mean, \
-                 'fited_parameters' : info_fited_param[0].keys(), \
+                 'fited_parameters' : list(info_fited_param[0].keys()), \
                  'input_lens' : info_input_lens[len(info_input_lens) - 1], \
                  'forme' : info_forme \
                }
@@ -515,7 +515,7 @@ def copy_inversion_files(count, file_dic):
      - NONE
     """
     if not ( check_inversion_files(file_dic) ):
-        print 'error(copy_inversion_files): problem with lenstool file names'
+        print('error(copy_inversion_files): problem with lenstool file names')
         return 0
     results_directory = 'invertion_stat_results'
     if results_directory[len(results_directory)-1] != '/':
@@ -538,7 +538,7 @@ def copy_inversion_files(count, file_dic):
     if not os.path.exists(results_directory):
         os.makedirs(results_directory)
     else:
-        print 'Directory', results_directory, 'already exists'
+        print('Directory', results_directory, 'already exists')
 
     shutil.copyfile(file_generate_arcs, file_generate_arcs_out)
     shutil.copyfile(file_source, file_source_out)
@@ -561,15 +561,15 @@ def check_inversion_files(file_dic):
                   'file_best_fit' : "", \
                   'file_chires' : ""}
 
-    for i in patern_dic.keys():
+    for i in list(patern_dic.keys()):
         os.path.isfile(file_dic[i])
-        if not ( i in file_dic.keys() ):
-            print 'error(check_inversion_files): check_inversion_files: item', \
-                  i, 'is not defined in the input dictionary'
+        if not ( i in list(file_dic.keys()) ):
+            print('error(check_inversion_files): check_inversion_files: item', \
+                  i, 'is not defined in the input dictionary')
             return False
         if not os.path.isfile(file_dic[i]):
-            print 'error(check_inversion_files): check_inversion_files: file', \
-                  file_dic[i], 'does not exists'
+            print('error(check_inversion_files): check_inversion_files: file', \
+                  file_dic[i], 'does not exists')
             return False
     return True
 ################################################################################
@@ -614,7 +614,7 @@ def compute_kappa_map(lens_vec, size, size_map):
         string_out = 'potential ' + str(i) + '\n'
         file_map.write(string_out)
         #print string_out,
-        for keys in lens_vec[i].keys():
+        for keys in list(lens_vec[i].keys()):
             string_out = '        ' + keys + ' ' + str(lens_vec[i][keys]) + \
                      '\n'
             #print string_out,
@@ -678,9 +678,9 @@ def compute_projmass(args):
                           (shape[1] - 1.0)/2.0*pix_dim, shape[1])
 
     if pix_unit != "deg":
-        print "Error, pixel unit not in deg"
+        print("Error, pixel unit not in deg")
     if (x_axis.max() - x_axis.min())/2.0 < radius:
-        print "Error, the radius is larger than the image limits"
+        print("Error, the radius is larger than the image limits")
 
 
     proj_mass = 0.0
@@ -690,7 +690,7 @@ def compute_projmass(args):
                 #k_data_tmp[i_x][i_y] = 0.0
                 proj_mass += k_data_tmp[i_x][i_y]
 
-    print "%e M_sol" % (proj_mass*1E12)
+    print("%e M_sol" % (proj_mass*1E12))
 
     if args.plot_cont:
         circ = fc.make_circunference(radius*3600, 0, 0)

@@ -36,7 +36,7 @@ def replace(filename, option, value, section=None):
     return
 
 # --
-def str2lst(word, sep=",", valid_digits="a-zA-Z0-9_\ .", valid_symbols="\-\+\^"):
+def str2lst(word, sep=",", valid_digits="a-zA-Z0-9_\\ .", valid_symbols="\\-\\+\\^"):
     """
     Function to read a string with special chars and return without them.
 
@@ -63,7 +63,7 @@ def str2lst(word, sep=",", valid_digits="a-zA-Z0-9_\ .", valid_symbols="\-\+\^")
 
     valid_chars = digits + symbols
 
-    lista = [ re.sub("[^"+valid_chars+"]", "", i)  for i in string.split(word, sep=sep) ]
+    lista = [ re.sub("[^"+valid_chars+"]", "", i)  for i in word.split(sep=sep) ]
 
     return lista
 
@@ -95,8 +95,8 @@ def line_filter(lines, comments="#", inverse=False):
     for line in lines:
     
         line = line.rstrip("\n");
-        line = re.sub("^\s*", "", line);
-        line = re.sub("\s+", " ", line);
+        line = re.sub("^\\s*", "", line);
+        line = re.sub("\\s+", " ", line);
 
         if re.search("^$", line): continue;
 

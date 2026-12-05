@@ -39,7 +39,7 @@ def mag_hist(mag, mag_err,classtar):
       histmag = pl.hist(mag[mag_filter(mag, mag_err, classtar)], bins=binm, rwidth=0.5)
       histm = histmag[0][:]
       binsm = histmag[1][:-1]
-      print histm, binsm
+      print(histm, binsm)
     return [binsm,histm]
 
 # function to plot in log-linear: for 1 band
@@ -86,7 +86,7 @@ def mag_plot_all(magg, magr,magi,magg_err, magr_err,magi_err, classtar):
     pl.xlabel('MAG_AUTO')
     pl.ylabel('N')
     pl.xlim(16,26)
-    pl.xticks([i for i in xrange(16, 26, 1)])
+    pl.xticks([i for i in range(16, 26, 1)])
     pl.title('Mag Sogras High z')
     pl.savefig('/home/maria/Area_de_Trabalho/SOAR/maglim_resultados_SograsLow_z_bin05/Sogras_Low_z.png')
 

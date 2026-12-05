@@ -25,7 +25,7 @@
 
 
 
-from __future__ import division
+
 import sys
 import os
 import errno
@@ -138,11 +138,11 @@ def exclude_unmatched_objects(cat_A, cat_B, dist_matrix, match_matrix, output_un
 
     matched_A = np.any(match_matrix, axis=1)
 
-    print "There are " + str((~matched_A).sum()) + " unmatched objects in catalog A"
+    print("There are " + str((~matched_A).sum()) + " unmatched objects in catalog A")
 
     matched_B = np.any(match_matrix, axis=0)
 
-    print "There are " + str((~matched_B).sum()) + " unmatched objects in catalog B"
+    print("There are " + str((~matched_B).sum()) + " unmatched objects in catalog B")
 
     cat_A_matched = cat_A[matched_A]
     cat_B_matched = cat_B[matched_B]
@@ -210,22 +210,22 @@ def match_neighbors(cat_A_matched, cat_B_matched, dist_matrix, match_matrix, exc
    
     if np.any(match_matrix.sum(1)==0) or np.any(match_matrix.sum(0)==0):
 
-        print "These catalogs still contain unmatched objects. Run the function exclude_unmatched_objects on them before using this function."
+        print("These catalogs still contain unmatched objects. Run the function exclude_unmatched_objects on them before using this function.")
         sys.exit(1)
 
 
     filter_A = (match_matrix.sum(1) == 1)
 
-    print "There are " + str((~filter_A).sum()) + " multiply-matched objects in catalog A"
+    print("There are " + str((~filter_A).sum()) + " multiply-matched objects in catalog A")
 
     filter_B = (match_matrix.sum(0) == 1)
         
-    print "There are " + str((~filter_B).sum()) + " multiply-matched objects in catalog B"
+    print("There are " + str((~filter_B).sum()) + " multiply-matched objects in catalog B")
 
 
     if exclude_multiple:
 
-        print "Keeping only one-to-one matching..."
+        print("Keeping only one-to-one matching...")
 
         cat_A_matched = cat_A_matched[filter_A]
         cat_B_matched = cat_B_matched[filter_B]
@@ -238,12 +238,12 @@ def match_neighbors(cat_A_matched, cat_B_matched, dist_matrix, match_matrix, exc
 
     else:
 
-        print "Keeping nearest neighbor in the case of multiple matching..."
+        print("Keeping nearest neighbor in the case of multiple matching...")
 
 
     if output_multiple:
 
-        print "Creating reg masks of multiple-matching objects..."
+        print("Creating reg masks of multiple-matching objects...")
     
         multiple_A = ~filter_A
         multiple_B = ~filter_B
@@ -392,7 +392,7 @@ def htm_matching(cat_A, cat_B, coord_A_names, coord_B_names, radius,
 
     t0 = time()
 
-    print "Performing matching between catalogs..."
+    print("Performing matching between catalogs...")
 
     h = htm.HTM(depth)
 
@@ -402,14 +402,14 @@ def htm_matching(cat_A, cat_B, coord_A_names, coord_B_names, radius,
     cat_B_ra = cat_B.field(coord_B_names[0])
     cat_B_dec = cat_B.field(coord_B_names[1])
 
-    print "Number of objects in catalog A: " + str(len(cat_A_ra))
-    print "Number of objects in catalog B: " + str(len(cat_B_ra))
+    print("Number of objects in catalog A: " + str(len(cat_A_ra)))
+    print("Number of objects in catalog B: " + str(len(cat_B_ra)))
 
     # Exclude objects with multiple matching
 
     if exclude_multiple:
 
-        print "Excluding objects in catalog A that have multiple matches..."
+        print("Excluding objects in catalog A that have multiple matches...")
     
         m1,m2,d12 = h.match(cat_A_ra, cat_A_dec, cat_B_ra, cat_B_dec, radius, 
                         maxmatch = 0)
@@ -435,8 +435,8 @@ def htm_matching(cat_A, cat_B, coord_A_names, coord_B_names, radius,
     cat_A_matched = cat_A[m1]
     cat_B_matched = cat_B[m2]
 
-    print "Number of objects in final matched catalogs: " + str(len(m2))
+    print("Number of objects in final matched catalogs: " + str(len(m2)))
     
-    print "Total matching time: " + str(time()-t0) +" sec"
+    print("Total matching time: " + str(time()-t0) +" sec")
 
     return cat_A_matched, cat_B_matched

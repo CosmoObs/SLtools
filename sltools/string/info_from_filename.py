@@ -36,7 +36,7 @@ def get_catalog_name(pathtofile):
     elif re.search(".cat$",filename.lower()):    
         pass  
     else:
-        print "Catalog not found! Try again."
+        print("Catalog not found! Try again.")
         exit()
 
     return filename

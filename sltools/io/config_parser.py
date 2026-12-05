@@ -64,16 +64,16 @@ def read_ini( config_file, *args ):
 
     """
     
-    import ConfigParser;
+    import configparser;
 
-    config = ConfigParser.ConfigParser();
+    config = configparser.ConfigParser();
     config.read(config_file);
 
     # Just verify the existence of section (on a real cfg file..):
     #
     sections = config.sections();
     if sections == []:
-        print >> sys.stderr, " Error: Empty config file";
+        print(" Error: Empty config file", file=sys.stderr);
         return (False);
 
     # Start list of tuples: [('section',section_dictionary), (,) ,...]
@@ -88,8 +88,8 @@ def read_ini( config_file, *args ):
             try:
                 items = config.items(_section);
 
-            except ConfigParser.NoSectionError:
-                print >> sys.stderr, "Section %s seams not to exist in config file." % (_section);
+            except configparser.NoSectionError:
+                print("Section %s seams not to exist in config file." % (_section), file=sys.stderr);
                 continue;
 
             dict_Section = {};
@@ -138,15 +138,15 @@ def write_ini( config_sections, output_filename ):
 
     """
 
-    import ConfigParser;
+    import configparser;
 
-    config = ConfigParser.RawConfigParser();
+    config = configparser.RawConfigParser();
 
     while config_sections:
 
         _item = config_sections.popitem();
         _section = _item[0];
-        _options = _item[1].items();
+        _options = list(_item[1].items());
 
         config.add_section(_section);
 

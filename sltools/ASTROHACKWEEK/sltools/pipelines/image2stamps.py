@@ -53,7 +53,7 @@ list of object IDs (given by SE), header instances and image arrays, respectivel
 # Checking dependencies..
 stat = check_deps( binaries=['sex'] );
 if not stat:
-    print >> sys.stderr, "Error: Dependencies check failed. Fix it!";
+    print("Error: Dependencies check failed. Fix it!", file=sys.stderr);
     sys.exit(2);
 
 # ---
@@ -61,8 +61,8 @@ if not stat:
 def _valid_line(wort):
 
     wort.rstrip("\n");
-    wort = re.sub("^\s*","",wort);
-    wort = re.sub("\s+"," ",wort);
+    wort = re.sub("^\\s*","",wort);
+    wort = re.sub("\\s+"," ",wort);
     wort = re.sub("#.*","",wort);
 
     return ( not (bool(re.search("^$",wort))  or  bool(re.search("^#",wort))) );
@@ -78,17 +78,17 @@ def _check_config(cfg_file):
 
     fp = open(cfg_file, 'r');
 
-    file = filter( _valid_line, fp.readlines() );
+    file = list(filter( _valid_line, fp.readlines() ));
 
     for line in file:
 
-        if ( re.search("\[.*\]",line) ) :
+        if ( re.search("\\[.*\\]",line) ) :
             continue;
 
         if not ( bool(re.search("=",line))  or  bool(re.search(":",line)) ) :
             return (False);
 
-        if not ( len(string.split(line,sep="=")) >= 2  or  len(string.split(line,sep=":")) >= 2 ) :
+        if not ( len(line.split(sep="=")) >= 2  or  len(line.split(sep=":")) >= 2 ) :
             return (False);
 
     fp.close();
@@ -104,7 +104,7 @@ def _file_2_arrays(fits_image, use_header, params, args, preset):
     out = sextractor.run_segobj(fits_image, params, args, preset=preset);
 
     if (out == False):
-        print >> sys.stderr, "Error: Sextractor raised and error coded during segmentation. Finishing run."
+        print("Error: Sextractor raised and error coded during segmentation. Finishing run.", file=sys.stderr)
         return (False);
 
     objimg = pyfits.getdata( out['OBJECTS'] );
@@ -167,7 +167,7 @@ def readout_objs(filename, params=[], args={}, use_header=True, increase=0, pres
     out = _file_2_arrays(fits_image, use_header, params, args, preset);
 
     if not out:
-        print >> sys.stderr, "Error: An error occured while running SE and extracting FITS files.";
+        print("Error: An error occured while running SE and extracting FITS files.", file=sys.stderr);
         return (False);
 
     objimg, segimg, header, cat = out[0], out[1], out[2], out[3];
@@ -185,7 +185,7 @@ def readout_objs(filename, params=[], args={}, use_header=True, increase=0, pres
     objIDs = cat.data.field('NUMBER');
 
     if ( len(objIDs) == 0 ):
-        print >> sys.stdout, "No objects were identified on given image.";
+        print("No objects were identified on given image.", file=sys.stdout);
         return (None);
 
 
@@ -245,7 +245,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
     out = _file_2_arrays(fits_image, use_header, params, args, preset);
 
     if not out:
-        print >> sys.stderr, "Error: An error occured while running SE and extracting FITS files.";
+        print("Error: An error occured while running SE and extracting FITS files.", file=sys.stderr);
         return (False);
 
     objimg, segimg, header, cat = out[0], out[1], out[2], out[3];
@@ -256,7 +256,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
     if ( objid != 0 ):
         pass;
     else:
-        print >> sys.stdout, "No objects were identified on given (line=%s,column=%s) position." % (yo,xo);
+        print("No objects were identified on given (line=%s,column=%s) position." % (yo,xo), file=sys.stdout);
         return (None);
 
 
@@ -281,7 +281,7 @@ def run(filename, centroids=[], objIDs=[], params=[], args={}, preset='', use_he
     #
     Dsex = se.run_segobj(imagename, params=PARAMS, preset=preset);
     if not Dsex:
-        print >> sys.stderr, "Error: SE's run raised an error. Finishing this thing...";
+        print("Error: SE's run raised an error. Finishing this thing...", file=sys.stderr);
         sys.exit(1);
     
     # Open the output from Sextractor run, images and catalog..
@@ -300,7 +300,7 @@ def run(filename, centroids=[], objIDs=[], params=[], args={}, preset='', use_he
         objIDs = tbhdu.data.field('NUMBER');
 
     if ( len(objIDs) == 0 ):
-        print >> sys.stdout, "Nothing to be done. No objects were identified neither points(& IDs) were given.";
+        print("Nothing to be done. No objects were identified neither points(& IDs) were given.", file=sys.stdout);
         return (None);
 
     # Each object in objIDs is returned (also inside a/the list) as array with their corresponding pixels..
@@ -384,8 +384,8 @@ if __name__ == "__main__" :
         #
         stat = _check_config(configfile)
         if not (stat):
-            print >> sys.stderr, "\nError: Given config file, %s, seems not to be a valid one." % (configfile);
-            print >> sys.stderr, "        Check if it has a [default] section and valid <key : value> lines.\n";
+            print("\nError: Given config file, %s, seems not to be a valid one." % (configfile), file=sys.stderr);
+            print("        Check if it has a [default] section and valid <key : value> lines.\n", file=sys.stderr);
             sys.exit(2);
 
         # Try to read it:
@@ -395,7 +395,7 @@ if __name__ == "__main__" :
             if ( config == {} ):
                 raise ValueError;
         except:
-            print >> sys.stderr, "Error: Check your config file. Remember to place SE's options below [default] section.";
+            print("Error: Check your config file. Remember to place SE's options below [default] section.", file=sys.stderr);
             sys.exit(2);
 
     else:
@@ -408,7 +408,7 @@ if __name__ == "__main__" :
         params = open( paramsfile ).readlines();
         params = regexp.line_filter( params, comments="#" );
     except:
-        print >> sys.stderr, "Error: No SE's parameters file (.param). Use -p option to pass the filename.";
+        print("Error: No SE's parameters file (.param). Use -p option to pass the filename.", file=sys.stderr);
         sys.exit(1);
 
     # ===================================================================================
@@ -435,10 +435,10 @@ if __name__ == "__main__" :
         outdic = readout_objs( owd+fits_image, params, config['default'], header=use_header, increase=float(increase), preset=instrument );
 
     if ( outdic == False ):
-        print >> sys.stderr,"Finished.";
+        print("Finished.", file=sys.stderr);
         sys.exit(1);
     if ( outdic == None ):
-        print >> sys.stdout,"Finished.";
+        print("Finished.", file=sys.stdout);
         sys.exit(0);
 
     objIDs = outdic['IDs'];
@@ -448,15 +448,15 @@ if __name__ == "__main__" :
 
     # And for each object array in list, write down their pixels ;-)
     #
-    for i in xrange( len(objIDs) ):
+    for i in range( len(objIDs) ):
 
-        print >> sys.stdout, "Writing object (id:) %s image..." % (objIDs[i]);
+        print("Writing object (id:) %s image..." % (objIDs[i]), file=sys.stdout);
         outname = out_name+"%04d.fits" % (objIDs[i]);
         os.system( 'rm %s &> /dev/null' % (outname) );
         pyfits.writeto( outname, objs_list[i], hdrs_list[i] );
 
 
-    print >> sys.stdout, "Done.";
+    print("Done.", file=sys.stdout);
     os.chdir( owd );
     sys.exit(0);
 

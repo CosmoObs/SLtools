@@ -7,8 +7,8 @@ from math import sin, cos ,sqrt, fabs, atan
 from pylab import *
 import astropy.io.fits as pyfits
 from scipy.optimize import fmin
-from mediatrix_decomposition import get_length, get_length_c,plot_mediatrix, plot_mediatrixapl
-import imcp
+from .mediatrix_decomposition import get_length, get_length_c,plot_mediatrix, plot_mediatrixapl
+from . import imcp
 
 def Sum_inner_product(mediatrix_data):
 
@@ -167,46 +167,46 @@ def Evaluate_S_Statistic(mediatrix_data, sigma_out=True,sigma=1,sigma_pre=0.5,Ar
     try:
         S_output['MinM_norm']=MinM_val/(L*L)
     except:
-        print " Impossible to define a lenght for "+str(mediatrix_data['id'])
+        print(" Impossible to define a lenght for "+str(mediatrix_data['id']))
         S_output['MinM_norm']=-1
     try:
         S_output['L/R']=L/R
     except:
-        print "Impossible to define a radius and curvature for "+str(mediatrix_data['id'])
+        print("Impossible to define a radius and curvature for "+str(mediatrix_data['id']))
         S_output['L/R']=-1
     try:
         S_output['curvature_comparison']=(L/R)/alpha
     except:
-        print "Impossible to compare curvature from circle section and mediatrix S for "+str(mediatrix_data['id'])
+        print("Impossible to compare curvature from circle section and mediatrix S for "+str(mediatrix_data['id']))
         S_output['curvature_comparison']=-1
     try:
         S_output['center_comparison']=center_comparison/L
     except:
-        print "Impossible to compare center from circle method and mediatrix S for "+str(mediatrix_data['id'])
+        print("Impossible to compare center from circle method and mediatrix S for "+str(mediatrix_data['id']))
         S_output['curvature_comparison']=-1
     if sigma_out==True:
         lim=round((L+2.)/2.,2)
-	sigma_X=[]
+        sigma_X=[]
         sigma_Y=[]
         X_search=arange(round(MinM[0],2)-lim, round(MinM[0],2)+lim,sigma_pre*1)
-	Y_search=arange(round(MinM[1],2)-lim, round(MinM[1],2)+lim,sigma_pre*1)
-	for i in range(0,len(X_search)):
-		for j in range(0,len(Y_search)):
-				p=[X_search[i],Y_search[j]]
-				M=  M_function(p,theta,linear) - MinM_val
-				if M<=sigma:
-					X_aux=round(X_search[i],0)
-					Y_aux=round(Y_search[j],0)
-					p_aux=[X_aux,Y_aux]
-					rep=0
-					for k in range(0,len(sigma_X)):
-						if sigma_X[k]==X_aux and sigma_Y[k]==Y_aux:
-							rep+=1
-							
-					if rep==0:
-						sigma_X.append(X_aux)
-						sigma_Y.append(Y_aux)
-	E1,E2=get_extrema_2loops(sigma_X, sigma_Y, 0 )
+        Y_search=arange(round(MinM[1],2)-lim, round(MinM[1],2)+lim,sigma_pre*1)
+        for i in range(0,len(X_search)):
+                for j in range(0,len(Y_search)):
+                                p=[X_search[i],Y_search[j]]
+                                M=  M_function(p,theta,linear) - MinM_val
+                                if M<=sigma:
+                                        X_aux=round(X_search[i],0)
+                                        Y_aux=round(Y_search[j],0)
+                                        p_aux=[X_aux,Y_aux]
+                                        rep=0
+                                        for k in range(0,len(sigma_X)):
+                                                if sigma_X[k]==X_aux and sigma_Y[k]==Y_aux:
+                                                        rep+=1
+                                                        
+                                        if rep==0:
+                                                sigma_X.append(X_aux)
+                                                sigma_Y.append(Y_aux)
+        E1,E2=get_extrema_2loops(sigma_X, sigma_Y, 0 )
         Extreme_sigma1=[sigma_X[E1],sigma_Y[E1]]
         Extreme_sigma2=[sigma_X[E2],sigma_Y[E2]]
         Extreme=[Extreme_sigma1,Extreme_sigma2]
@@ -214,12 +214,12 @@ def Evaluate_S_Statistic(mediatrix_data, sigma_out=True,sigma=1,sigma_pre=0.5,Ar
         try:
             S_output['sigma_lenght']=(sigma_lenght)/L
         except:
-            print "Impossible to define sigma_lenght for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_lenght for "+str(mediatrix_data['id']))
         sigma_minor_axis=len(sigma_X)/(4*atan(1)*sigma_lenght)
         try:
             S_output['sigma_exc']=(sigma_lenght)/sigma_minor_axis
         except:
-            print "Impossible to define sigma_exc for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_exc for "+str(mediatrix_data['id']))
         if Area_out==True:
             
             if PS==True:
@@ -292,49 +292,49 @@ def Evaluate_S_Statistic_on_matrix(mediatrix_data,obj_stamp, sigma_out=True,sigm
     try:
         S_output['MinM_norm']=MinM_val/(L*L)
     except:
-        print " Impossible to define a lenght for "+str(mediatrix_data['id'])
+        print(" Impossible to define a lenght for "+str(mediatrix_data['id']))
         S_output['MinM_norm']=-1
     try:
         S_output['L/R']=L/R
     except:
-        print "Impossible to define a radius and curvature for "+str(mediatrix_data['id'])
+        print("Impossible to define a radius and curvature for "+str(mediatrix_data['id']))
         S_output['L/R']=-1
     try:
         S_output['curvature_comparison']=(L/R)/alpha
     except:
-        print "Impossible to compare curvature from circle section and mediatrix S for "+str(mediatrix_data['id'])
+        print("Impossible to compare curvature from circle section and mediatrix S for "+str(mediatrix_data['id']))
         S_output['curvature_comparison']=-1
     try:
         S_output['center_comparison']=center_comparison/L
     except:
-        print "Impossible to compare center from circle method and mediatrix S for "+str(mediatrix_data['id'])
+        print("Impossible to compare center from circle method and mediatrix S for "+str(mediatrix_data['id']))
         S_output['curvature_comparison']=-1
     if sigma_out==True:
         lim=round((L+2.)/2.,2)
-	sigma_X=[]
+        sigma_X=[]
         sigma_Y=[]
         X_search=arange(round(MinM[0],2)-lim, round(MinM[0],2)+lim,sigma_pre*1)
-	Y_search=arange(round(MinM[1],2)-lim, round(MinM[1],2)+lim,sigma_pre*1)
+        Y_search=arange(round(MinM[1],2)-lim, round(MinM[1],2)+lim,sigma_pre*1)
         #print "Real lenght for sigma search x and y"
         #print len(X_search)
         #print len(Y_search)
-	for i in range(0,len(X_search)):
-		for j in range(0,len(Y_search)):
-				p=[X_search[i],Y_search[j]]
-				M=  M_function(p,theta,linear) - MinM_val
-				if M<=sigma:
-					X_aux=round(X_search[i],0)
-					Y_aux=round(Y_search[j],0)
-					p_aux=[X_aux,Y_aux]
-					rep=0
-					for k in range(0,len(sigma_X)):
-						if sigma_X[k]==X_aux and sigma_Y[k]==Y_aux:
-							rep+=1
-							
-					if rep==0:
-						sigma_X.append(X_aux)
-						sigma_Y.append(Y_aux)
-	E1,E2=get_extrema_2loops(sigma_X, sigma_Y, 0 )
+        for i in range(0,len(X_search)):
+                for j in range(0,len(Y_search)):
+                                p=[X_search[i],Y_search[j]]
+                                M=  M_function(p,theta,linear) - MinM_val
+                                if M<=sigma:
+                                        X_aux=round(X_search[i],0)
+                                        Y_aux=round(Y_search[j],0)
+                                        p_aux=[X_aux,Y_aux]
+                                        rep=0
+                                        for k in range(0,len(sigma_X)):
+                                                if sigma_X[k]==X_aux and sigma_Y[k]==Y_aux:
+                                                        rep+=1
+                                                        
+                                        if rep==0:
+                                                sigma_X.append(X_aux)
+                                                sigma_Y.append(Y_aux)
+        E1,E2=get_extrema_2loops(sigma_X, sigma_Y, 0 )
         Extreme_sigma1=[sigma_X[E1],sigma_Y[E1]]
         Extreme_sigma2=[sigma_X[E2],sigma_Y[E2]]
         Extreme=[Extreme_sigma1,Extreme_sigma2]
@@ -342,7 +342,7 @@ def Evaluate_S_Statistic_on_matrix(mediatrix_data,obj_stamp, sigma_out=True,sigm
         try:
             S_output['sigma_lenght']=(sigma_lenght)/L
         except:
-            print "Impossible to define sigma_lenght for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_lenght for "+str(mediatrix_data['id']))
         sigma_minor_axis=len(sigma_X)/(4*atan(1)*sigma_lenght)
         #print "Area de sigma, real"
         #for i in range(0,len(sigma_X)):
@@ -351,7 +351,7 @@ def Evaluate_S_Statistic_on_matrix(mediatrix_data,obj_stamp, sigma_out=True,sigm
         try:
             S_output['sigma_exc']=(sigma_lenght)/sigma_minor_axis
         except:
-            print "Impossible to define sigma_exc for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_exc for "+str(mediatrix_data['id']))
         if Area_out==True:
             
             pixels=np.where(obj_stamp>0)
@@ -411,26 +411,26 @@ def Evaluate_S_Statistic_on_matrix_c(mediatrix_data,obj_stamp, sigma_out=True,si
     try: 
         S_output['MinM_norm']=minM_val/(L*L)
     except:
-        print " Impossible to define a lenght "#for "+str(mediatrix_data['id'])
+        print(" Impossible to define a lenght ")#for "+str(mediatrix_data['id'])
         S_output['MinM_norm']=-1
     if R!=0:
         S_output['L/R']=L/R
     else:
-        print "Impossible to define a radius and curvature"# for "+str(mediatrix_data['id'])
+        print("Impossible to define a radius and curvature")# for "+str(mediatrix_data['id'])
         S_output['L/R']=-1
     if R!=0 and alpha!=0:
         S_output['curvature_comparison']=(L/R)/alpha
     else:
-        print "Impossible to compare curvature from circle section and mediatrix S"# for "+str(mediatrix_data['id'])
+        print("Impossible to compare curvature from circle section and mediatrix S")# for "+str(mediatrix_data['id'])
         S_output['curvature_comparison']=-1
     try:
         S_output['center_comparison']=center_comparison/L
     except:
-        print "Impossible to compare center from circle method and mediatrix S"# for "+str(mediatrix_data['id'])
+        print("Impossible to compare center from circle method and mediatrix S")# for "+str(mediatrix_data['id'])
         S_output['curvature_comparison']=-1
     if sigma_out==True:
         
-	search=np.array([])
+        search=np.array([])
         
         rc_center=minM
  
@@ -452,7 +452,7 @@ def Evaluate_S_Statistic_on_matrix_c(mediatrix_data,obj_stamp, sigma_out=True,si
         try:
             S_output['sigma_lenght']=(sigma_lenght)/L
         except:
-            print "Impossible to define sigma_lenght for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_lenght for "+str(mediatrix_data['id']))
         sigma_minor_axis=len(sigma_points)/(4*atan(1)*sigma_lenght)
         #verificar essa eq.
         #print "Area de sigma, complex"
@@ -460,7 +460,7 @@ def Evaluate_S_Statistic_on_matrix_c(mediatrix_data,obj_stamp, sigma_out=True,si
         try:
             S_output['sigma_exc']=(sigma_lenght)/sigma_minor_axis
         except:
-            print "Impossible to define sigma_exc for "+str(mediatrix_data['id'])
+            print("Impossible to define sigma_exc for "+str(mediatrix_data['id']))
         if Area_out==True:
             
             pixels=np.where(obj_stamp>0)
@@ -855,13 +855,13 @@ def M_function_c(p,theta,b):
  
 
 def Area_intersection(a_coords,b_coords):
-	common=0
-	for i in range(0,len(a_coords[0])):
-		for k in range(0,len(b_coords[0])):
-			if (a_coords[0][i]==b_coords[0][k]) and (a_coords[1][i]==b_coords[1][k]):
-				 common+=1
-	
-	return common
+        common=0
+        for i in range(0,len(a_coords[0])):
+                for k in range(0,len(b_coords[0])):
+                        if (a_coords[0][i]==b_coords[0][k]) and (a_coords[1][i]==b_coords[1][k]):
+                                 common+=1
+        
+        return common
 
 
 

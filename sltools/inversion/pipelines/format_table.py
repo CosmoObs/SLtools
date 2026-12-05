@@ -8,7 +8,7 @@ FIXME - package description
 """
 
 import numpy as np
-import parser as ps
+from . import parser as ps
 
 import argparse
 
@@ -33,5 +33,5 @@ if __name__ == '__main__':
     fmt = fmt[:len(fmt) - 2]
 
     for i in range(len(data)):
-        print fmt % tuple(data[i])
+        print(fmt % tuple(data[i]))
 

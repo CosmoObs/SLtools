@@ -7,7 +7,7 @@
 FIXME - Package to deal with astronomiacal coordinates
 """
 
-import pywcs
+import astropy.wcs as pywcs
 import astropy.io.fits as pyfits
 import numpy as np
 
@@ -27,13 +27,13 @@ def image_limits(hdr):
     """
     im_wcs = pywcs.WCS(hdr)
 
-    pixcrd = np.array([[0,0]], np.float_)
+    pixcrd = np.array([[0,0]], np.float64)
 
-    coor1 = im_wcs.wcs_pix2sky( [[0,0]], 1)
-    coor2 = im_wcs.wcs_pix2sky( [[hdr["NAXIS1"], hdr["NAXIS2"]]], 1)
+    coor1 = im_wcs.wcs_pix2world( [[0,0]], 1)
+    coor2 = im_wcs.wcs_pix2world( [[hdr["NAXIS1"], hdr["NAXIS2"]]], 1)
 
-    coor3 = im_wcs.wcs_pix2sky( [[0, hdr["NAXIS2"]]], 1)
-    coor4 = im_wcs.wcs_pix2sky( [[hdr["NAXIS1"], 0]], 1)
+    coor3 = im_wcs.wcs_pix2world( [[0, hdr["NAXIS2"]]], 1)
+    coor4 = im_wcs.wcs_pix2world( [[hdr["NAXIS1"], 0]], 1)
 
     c0min = min([coor1[0][0], coor2[0][0], coor3[0][0], coor4[0][0]])
     c0max = max([coor1[0][0], coor2[0][0], coor3[0][0], coor4[0][0]])
@@ -84,7 +84,7 @@ def main_coordinates():
      -
     #FIXME - finish documentation
     """
-    print "Hello world! from main_coordinates()"
+    print("Hello world! from main_coordinates()")
     """
     im_hdu = im_hdu = pyfits.open("/data2/sdss_img_dir/fpC-200006-g5-0629.fit")
     im_hdr = im_hdu[0].header
@@ -96,9 +96,9 @@ def main_coordinates():
     """
 
     limits = cs82_limits()
-    print len(limits)
+    print(len(limits))
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_coordinates()

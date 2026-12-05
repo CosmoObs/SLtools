@@ -1,19 +1,18 @@
 #!/usr/bin/env python
 
-from plot_utils import plot_histogram, plot_scatter_hist, plot_mult_hist
+from sltools.inversion.plot_utils import plot_histogram, plot_scatter_hist, plot_mult_hist
 
 from math import log, pi, sqrt
 
 import math
 
-from functions import extract_parameter, strip_list
+from sltools.inversion.functions import extract_parameter, strip_list
 
-from cosmology import CosmologyLcdm as Cosm
+from sltools.inversion.cosmology import CosmologyLcdm as Cosm
 
 import numpy as np
 
-import constants as cn
-
+from sltools.inversion import constants as cn
 import os
 ################################################################################
 def list_files(path = '.', file_extension = '.'):
@@ -57,8 +56,8 @@ def plot_properties():
         y_mult.append(y)
         conc_mult.append(conc)
 
-    print len(sub_files)
-    print len(x_mult)
+    print(len(sub_files))
+    print(len(x_mult))
 
     plot_histogram(conc_mult, plot=True, xlabel = 'conc')
     plot_histogram(dist_mult, plot=True, xlabel = 'dist')
@@ -101,7 +100,7 @@ def mass_vir(z_in, r_vir, cosmology):
     omega_mz = cosmology.omega_m(z_in)
     omega_m0 = cosmology.omega_m(0)
 
-    print delta_vir, omega_mz, omega_m0
+    print(delta_vir, omega_mz, omega_m0)
     return 0.0
 ################################################################################
 def subs():
@@ -120,21 +119,21 @@ if __name__ == '__main__':
     radian = 206264.806247 #arcsec
     cos_obj = Cosm()
     for i in range(len(Rvir0)):
-        print '------------------------------------------------------------'
-        print 'LENS ', i,':'
-        print 'Rvir0 = ', Rvir0[i][0], "mpc"
-        print 'Rvir0 = ', float(Rvir0[i][0])/cos_obj.ang_dis(0.0, z_lens[i])*radian, "arcsec"
-        print 'phy_size = ', phy_size[i][0]
+        print('------------------------------------------------------------')
+        print('LENS ', i,':')
+        print('Rvir0 = ', Rvir0[i][0], "mpc")
+        print('Rvir0 = ', float(Rvir0[i][0])/cos_obj.ang_dis(0.0, z_lens[i])*radian, "arcsec")
+        print('phy_size = ', phy_size[i][0])
 
-        axes_3d[i] = map( float, strip_list(axes_3d[i], ',)( ') )
-        print 'axes = ', axes_3d[i]
-        print 'mass = ', float(mass[i][0])
-        print 'conc = ', conc[i]
-        print 'z_lens = ', z_lens[i]
-        print 'v_disp = ', v_disp(float(mass[i][0]), float(Rvir0[i][0]), conc[i])
-        print 'r_s = ', rs(float(Rvir0[i][0]), conc[i])
-        print '------------------------------------------------------------'
+        axes_3d[i] = list(map( float, strip_list(axes_3d[i], ',)( ') ))
+        print('axes = ', axes_3d[i])
+        print('mass = ', float(mass[i][0]))
+        print('conc = ', conc[i])
+        print('z_lens = ', z_lens[i])
+        print('v_disp = ', v_disp(float(mass[i][0]), float(Rvir0[i][0]), conc[i]))
+        print('r_s = ', rs(float(Rvir0[i][0]), conc[i]))
+        print('------------------------------------------------------------')
     #mass_vir(z_lens[5], float(Rvir0[5][0]), cos_obj)
     #print cos_obj.critical_density(0.0)
     #print cos_obj.mass_virial(1.10989, 0.25)
-    print cos_obj.ang_dis(0, 0.35) * math.sin(1.0/cn.radians) * 1E3    
+    print(cos_obj.ang_dis(0, 0.35) * math.sin(1.0/cn.radians) * 1E3)    

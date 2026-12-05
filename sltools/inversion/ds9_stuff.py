@@ -5,7 +5,7 @@ import astropy.io.fits as pyfits
 
 import numpy as np
 
-from plot_utils import plot_scatter_hist
+from .plot_utils import plot_scatter_hist
 
 def create_region_file(ra, dec, file_out, text = []):
     """
@@ -74,8 +74,8 @@ def objects_region():
     tb_data = tb_data[mask]
 
     #print tb_data['RA'], tb_data['DEC']
-    print tb_data.names
-    print tb_data['V_DISP']
+    print(tb_data.names)
+    print(tb_data['V_DISP'])
 
     create_region_file(tb_data['RA'], tb_data['DEC'], \
                        file_out = '/home/gcaminha/Downloads/obj_spec_tmp.reg', \
@@ -107,7 +107,7 @@ z_final = []
 
 for i in range(len(z)):
     if ra[i] > ra_min and ra[i] < ra_max and dec[i] > dec_min and dec[i] < dec_max:
-        print ra[i], dec[i], z[i]
+        print(ra[i], dec[i], z[i])
         ra_final.append(ra[i])
         dec_final.append(dec[i])
         z_final.append(z[i])

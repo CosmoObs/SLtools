@@ -3,17 +3,14 @@
 # Author: Gabriel Bartosch Caminha - gbcaminha@gmail.com
 # ==================================
 """Pipeline to make several lens inversion using lenstool"""
-import functions as fc
-
-import lenstool as lt
-
+from sltools.inversion import functions as fc
+from sltools.inversion import lenstool as lt
 import numpy as np
 
-import plot_utils as pu
+from sltools.inversion import plot_utils as pu
+from . import plot_curves as pc
 
-import plot_curves as pc
-
-import parser as ps
+from . import parser as ps
 
 import os
 
@@ -27,19 +24,19 @@ def add_subs_parfile(lens_file, n_subs):
     Output:
      - NONE
     """
-    print 'Adding substructures to:', lens_file
+    print('Adding substructures to:', lens_file)
     subs_lens = fc.generate_substructure( z_lens = 1.0, n_subs = n_subs, \
                                           vdisp_limit = 150 )
 
     main_lens = fc.extract_second_identifiers(lens_file, 'potential')
 
-    print '    The file', lens_file, 'has', len(main_lens), 'main lenses'
-    print '    Adding', len(subs_lens), 'more lenses'
+    print('    The file', lens_file, 'has', len(main_lens), 'main lenses')
+    print('    Adding', len(subs_lens), 'more lenses')
     
     all_lens = []
     all_lens.append(subs_lens)
     for i in range(len(main_lens)):
-        for j in main_lens[i].keys():
+        for j in list(main_lens[i].keys()):
             main_lens[i][j] = float(main_lens[i][j][0])
         all_lens[0].append(main_lens[i])
     
@@ -168,9 +165,9 @@ def main_inversion_stat_py():
     args = parser.parse_args()
     ps.parser_file(args)
     
-    print '------------------------------------------------------------'
-    print 'Module to make lens inversion for several simulated systems '
-    print '------------------------------------------------------------'
+    print('------------------------------------------------------------')
+    print('Module to make lens inversion for several simulated systems ')
+    print('------------------------------------------------------------')
     optimization_result = []
     optm_ell = []
     optm_vdisp = []

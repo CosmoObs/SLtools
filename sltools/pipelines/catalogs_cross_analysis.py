@@ -5,7 +5,7 @@
 # Aldee Charbonnier - aldeebaran@gmail.com - 16/Apr/2012
 # ========================================================
 
-from __future__ import division
+
 import sys
 import numpy as np
 import astropy.io.fits as pyfits
@@ -101,7 +101,7 @@ def main(cat_A, cat_B, output_folder, plots, matching, multiple, radius,
     plot_dict = ascd.dict_from_csv(plots, fieldnames, header_lines=1,
                                    delimiter='\t')
     n = len(plot_dict['FIELDNAME_A'])
-    print 'Number of Plots (I+II+III):', n
+    print('Number of Plots (I+II+III):', n)
 
     # Loop over the different subsets of plots
     for i in range(n):
@@ -118,8 +118,8 @@ def main(cat_A, cat_B, output_folder, plots, matching, multiple, radius,
         units_G = [float(plot_dict['UNIT_G_1'][i]),
                    float(plot_dict['UNIT_G_2'][i])]
 
-        print '--- Plot', i + 1, ' ---'
-        print field_A, '(cat A),', field_B, '(cat B) vs', field_G
+        print('--- Plot', i + 1, ' ---')
+        print(field_A, '(cat A),', field_B, '(cat B) vs', field_G)
 
         cuts_G = np.array(json.loads(plot_dict['CUTS_G'][i]))
         m = len(cuts_G)

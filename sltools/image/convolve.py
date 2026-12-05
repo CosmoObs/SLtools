@@ -29,7 +29,8 @@
 
 
 import numpy
-from scipy import mgrid,signal
+from numpy import mgrid
+from scipy import signal
 import math
 
 def gauss_kernel(n_fwhm,sigma):

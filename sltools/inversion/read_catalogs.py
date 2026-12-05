@@ -83,16 +83,16 @@ def path_stuff(key):
     dic_all = {"pc-gcaminha" : pc_gcaminha_dic, "virgulino" : virgulino_dic}
     host_name = socket.gethostname()
 
-    if (host_name in dic_all.keys()):
+    if (host_name in list(dic_all.keys())):
         #-----------------------------------------------------------------------
-        if (key in dic_all[host_name].keys()):
+        if (key in list(dic_all[host_name].keys())):
             return dic_all[host_name][key]
         else:
-            print "ERROR: path_stuff - \"" + key + "\" not found in \"" + \
-                  host_name + "\""
+            print("ERROR: path_stuff - \"" + key + "\" not found in \"" + \
+                  host_name + "\"")
         #-----------------------------------------------------------------------
     else:
-        print "ERROR: path_stuff - hostname \"" + host_name + "\" is not known"
+        print("ERROR: path_stuff - hostname \"" + host_name + "\" is not known")
 ###############################################################################
 def read_catalog(key, return_hdu = False):
     """
@@ -104,7 +104,7 @@ def read_catalog(key, return_hdu = False):
     """
 
     if type(key) != str:
-        print "ERROR: read_catalog - key must me a str"
+        print("ERROR: read_catalog - key must me a str")
 
     #---------------------------------------------------------------------------
     if key == "cs82_redmapper_members":
@@ -135,7 +135,7 @@ def read_catalog(key, return_hdu = False):
             ra_cris.append( float(line.split()[1]) )
             dec_cris.append( float(line.split()[2]) )
         dic_cris = {"ID" : id_cris, "RA" : ra_cris, "DEC" : dec_cris}
-        return dic_cris, dic_cris.keys()
+        return dic_cris, list(dic_cris.keys())
     #---------------------------------------------------------------------------
     elif key == "bcg_r200_old":
         fits_bcg = pyfits.open( path_stuff("bcg_r200_old") )
@@ -171,7 +171,7 @@ def read_catalog(key, return_hdu = False):
         else:
             return gmbs82_data, gmbs82_names
     else:
-        print "ERROR: read_catalog - key \"" + key + "\" is not known"
+        print("ERROR: read_catalog - key \"" + key + "\" is not known")
 ###############################################################################
 def main_read_catalogs():
     """
@@ -181,9 +181,9 @@ def main_read_catalogs():
     Output
      -
     """
-    print "Hello world! from main_read_catalogs()"
+    print("Hello world! from main_read_catalogs()")
 ###############################################################################
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_read_catalogs()

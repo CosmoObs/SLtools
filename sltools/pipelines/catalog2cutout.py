@@ -62,8 +62,8 @@ def catalog2cutout_pipe(im_path, catalog_path, dim):
 
 
 
-    cat_coord = zip( hdulist_cat[1].data.field("RA"),
-                     hdulist_cat[1].data.field("DEC") )
+    cat_coord = list(zip( hdulist_cat[1].data.field("RA"),
+                     hdulist_cat[1].data.field("DEC") ))
 
     cat_coord_xy = []
     coord_ok = []
@@ -79,7 +79,7 @@ def catalog2cutout_pipe(im_path, catalog_path, dim):
             coord_ok.append(cat_coord_xy[i])
 
 
-    dx, dy = string.split(dim,sep=',')
+    dx, dy = dim.split(sep=',')
     imgcut_out, hdr_out = cutout( im_data, im_header, coord_unit='pixel', \
                                     xo=coord_ok[0][0], yo=coord_ok[0][1], \
                         size_unit='pixel', x_size=dx, y_size=dy, mask=None)

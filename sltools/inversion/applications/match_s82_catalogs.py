@@ -16,9 +16,9 @@ def main_match_s82_catalogs():
      -
     #FIXME - finish documentation
     """
-    print "Hello world! from main_match_s82_catalogs()"
+    print("Hello world! from main_match_s82_catalogs()")
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_match_s82_catalogs()

@@ -38,7 +38,7 @@ import logging;
 import os
 import astropy.io.fits as pyfits
 import string
-import commands
+import subprocess
 import numpy as np;
 
 import sltools;
@@ -56,12 +56,13 @@ def _cutshape(image, x_size, y_size, dimpix, unit):
     x_size = float(x_size)
     y_size = float(y_size)
 
+    # Eixo x = colunas (shape[1], NAXIS1); eixo y = linhas (shape[0], NAXIS2).
     if x_size == 0:
-        x_size = int(image.shape[0] / 2)
+        x_size = int(image.shape[1] / 2)
         logging.warning("'x_size' not given. Using half of image x side (%d)", x_size)
 
     if y_size == 0:
-        y_size = int(image.shape[1] / 2)
+        y_size = int(image.shape[0] / 2)
         logging.warning("'y_size' not given. Using half of image y side (%d)", y_size)
 
     if unit == 'degrees':
@@ -73,14 +74,16 @@ def _cutshape(image, x_size, y_size, dimpix, unit):
 
 def _cutcenter(image, hdr, xc, yc, coord_unit):
     if xc == 0 and yc == 0:
-        xc = int(image.shape[0] / 2)
-        yc = int(image.shape[1] / 2)
+        xc = int(image.shape[1] / 2)
+        yc = int(image.shape[0] / 2)
         logging.warning("No central coordinates were given for snapshot. Using image central pixel as the cut center.")
     else:
         if coord_unit == 'pixel':
             pass
         elif coord_unit == 'degrees':
+            # radec2xy devolve pixels FITS (origem 1); o recorte usa índices de origem 0.
             xc, yc = wcsc.radec2xy(hdr, xc, yc)
+            return int(round(xc - 1)), int(round(yc - 1))
         else:
             logging.error("Central positioning is out of valid values (%d, %d)" % (xc, yc))
 
@@ -89,7 +92,7 @@ def _cutcenter(image, hdr, xc, yc, coord_unit):
 def _image_patches(image, hdr, x, y, x_size, y_size):
     ox = Interval()
     ox.begin = int(max(0, x.begin))
-    ox.end = int(min(image.shape[0], x.end))
+    ox.end = int(min(image.shape[1], x.end))
 
     nx = Interval()
     nx.begin = int(abs(min(0, x.begin)))
@@ -102,11 +105,6 @@ def _image_patches(image, hdr, x, y, x_size, y_size):
     ny = Interval()
     ny.begin = int(abs(min(0, y.begin)))
     ny.end = int(y_size - (y.end - oy.end))
-
-    if hdr:
-        hdr = hf.update_coordinates(hdr.copy(), x.begin, y.begin)
-        hdr.update(NAXIS1 = x_size)
-        hdr.update(NAXIS2 = y_size)
 
     return ox, oy, nx, ny
 
@@ -181,8 +179,14 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     newimage[newy.begin : newy.end, newx.begin : newx.end] = image[oldy.begin : oldy.end, oldx.begin : oldx.end]
 
     if hdr:
+        hdr = hdr.copy()
         hdr['XMIN'] = oldx.begin + 1
         hdr['YMIN'] = oldy.begin + 1
+        # O pixel de índice x.begin da imagem original vira o índice 0 do recorte.
+        if 'CRPIX1' in hdr:
+            hdr['CRPIX1'] = hdr['CRPIX1'] - x.begin
+        if 'CRPIX2' in hdr:
+            hdr['CRPIX2'] = hdr['CRPIX2'] - y.begin
 
     #
     # If 'mask', maintain just "central" object on it..
@@ -191,13 +195,13 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
         ind_z = np.where(newimage == 0)
         mask = mask[0] - y.begin, mask[1] - x.begin
 
-        zip_m = zip(mask[0], mask[1])
-        zip_z = zip(ind_z[0], ind_z[1])
+        zip_m = list(zip(mask[0], mask[1]))
+        zip_z = list(zip(ind_z[0], ind_z[1]))
 
         L = list(set(zip_z) - set(zip_m))
 
         try:
-            ind_0, ind_1 = zip(*L)
+            ind_0, ind_1 = list(zip(*L))
             indx = np.array(ind_0), np.array(ind_1)
             newimage[indx] = 0
         except:

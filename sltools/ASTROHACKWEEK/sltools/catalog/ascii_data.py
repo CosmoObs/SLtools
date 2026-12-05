@@ -53,7 +53,7 @@ def dict_to_csv(columns, fieldnames=[], filename='cat.csv', mode='w', delimiter=
     dictionary  = columns.copy()
 
     if fieldnames == []:
-        fieldnames = dictionary.keys()
+        fieldnames = list(dictionary.keys())
 
     for k in fieldnames:
         if not (isinstance(dictionary[k],list) or
@@ -131,7 +131,7 @@ def dict_from_csv(filename, fieldnames, header_lines=1, delimiter=',',dialect='e
     #Initialize csv reader
     catFile = open(filename,'r');
 
-    lixo_head = [ catFile.next() for i in range(header_lines) ];
+    lixo_head = [ next(catFile) for i in range(header_lines) ];
 
     catObj = csv.DictReader(catFile,fieldnames,delimiter=delimiter,dialect=dialect);
     for row in catObj:
@@ -190,13 +190,13 @@ def write_ds9cat(x,y,size=20,marker='circle',color='red',outputfile='ds9.reg',fi
 
     try:
         if len(x) != len(y):
-            print >> sys.stderr,"X and Y lengths do not math. Check their sizes.";
+            print("X and Y lengths do not math. Check their sizes.", file=sys.stderr);
             return False;
     except:
         x = [x];
         y = [y];
 
-    centroids = zip(x,y);
+    centroids = list(zip(x,y));
     length = len(centroids);
 
     # Lets verify if everyone here is a list/tuple:
@@ -274,25 +274,25 @@ def read_ds9cat(regionfile):
 
         if (re.search("^#",line)):
             if (re.search("Filename",line)):
-                imagename = string.split(line,"/")[-1];
+                imagename = line.split("/")[-1];
                 D_out['filename'] = re.sub("# Filename: ","",imagename).rstrip('\n');
             continue;
 
         else:
             try:
-                _cl = re.search('(?<=color\=).*',line).group();
-                color = string.split(_cl)[0];
+                _cl = re.search('(?<=color\\=).*',line).group();
+                color = _cl.split()[0];
             except AttributeError:
                 pass;
 
             if re.search("circle",line) or re.search("box",line):
-                marker = string.split(line,"(")[0];
+                marker = line.split("(")[0];
             else:
                 continue;
 
             try:
-                _fg = re.sub("\)","",re.search('(?<=box\().*\)',line).group());
-                x,y,dx,dy = string.split(_fg,sep=",")[:4];
+                _fg = re.sub("\\)","",re.search('(?<=box\\().*\\)',line).group());
+                x,y,dx,dy = _fg.split(sep=",")[:4];
                 D_out['x'].append(eval(x));
                 D_out['y'].append(eval(y));
                 D_out['size'].append(max(eval(dx),eval(dy)));
@@ -303,8 +303,8 @@ def read_ds9cat(regionfile):
                 pass;
 
             try:
-                _fg = re.sub("\)","",re.search('(?<=circle\().*\)',line).group());
-                x,y,R = string.split(_fg,sep=",")[:3];
+                _fg = re.sub("\\)","",re.search('(?<=circle\\().*\\)',line).group());
+                x,y,R = _fg.split(sep=",")[:3];
                 D_out['x'].append(eval(x));
                 D_out['y'].append(eval(y));
                 D_out['size'].append(eval(R));

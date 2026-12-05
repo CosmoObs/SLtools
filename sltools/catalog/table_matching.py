@@ -41,8 +41,8 @@ def nearest_neighbour(xy_check, xy_truth):
     ---
     """
     
-    x_check,y_check = zip(*xy_check)
-    x_truth,y_truth = zip(*xy_truth)
+    x_check,y_check = list(zip(*xy_check))
+    x_truth,y_truth = list(zip(*xy_truth))
     logging.debug("X,Y of Check table: \n(X):%s \n(Y):%s",x_check,y_check)
     logging.debug("X,Y of Truth table: \n(X):%s \n(Y):%s",x_truth,y_truth)
 
@@ -52,7 +52,7 @@ def nearest_neighbour(xy_check, xy_truth):
 
     Mat = np.zeros((length_check,length_truth))
     
-    for i in xrange(length_check):
+    for i in range(length_check):
         Mat[i] = (x_check[i] - x_truth[:])**2 + (y_check[i] - y_truth[:])**2
     
     dist_min_truth2check = np.sqrt(np.amin(Mat,axis=1))
@@ -60,7 +60,7 @@ def nearest_neighbour(xy_check, xy_truth):
     logging.info("Nearst neibour distance: %s",dist_min_truth2check)
     logging.info("Nearst neibour index: %s",indx_min_truth2check)
     
-    ind_dist_truth2check = zip(indx_min_truth2check,dist_min_truth2check)
+    ind_dist_truth2check = list(zip(indx_min_truth2check,dist_min_truth2check))
     logging.debug("Index and Distante of nearest neibours: %s",ind_dist_truth2check)
     
     near_to = ind_dist_truth2check
@@ -93,8 +93,8 @@ def match_positions(xy_check, xy_truth, radius):
     ---
     """
     
-    x_check,y_check = zip(*xy_check)
-    x_truth,y_truth = zip(*xy_truth)
+    x_check,y_check = list(zip(*xy_check))
+    x_truth,y_truth = list(zip(*xy_truth))
     logging.debug("X,Y of Check table: \n(X):%s \n(Y):%s",x_check,y_check)
     logging.debug("X,Y of Truth table: \n(X):%s \n(Y):%s",x_truth,y_truth)
 
@@ -103,7 +103,7 @@ def match_positions(xy_check, xy_truth, radius):
     logging.debug("Size of given point lists: %d(check), %d(truth)",len_check,len_truth)
     
     Check_near_neibors = nearest_neighbour(xy_check,xy_truth)
-    Check_nn_indx,Check_nn_dist = zip(*Check_near_neibors)
+    Check_nn_indx,Check_nn_dist = list(zip(*Check_near_neibors))
     logging.debug("Check-table (from Truth) nearest neighbours (index,distance): %s",Check_near_neibors)
     
     logging.info("Matching radius: %s", radius)
@@ -175,8 +175,8 @@ def run(tbhdu_check, tbhdu_truth, radius=1):
         x_B = tbhdu_truth.data.field('X_IMAGE')
         y_B = tbhdu_truth.data.field('Y_IMAGE')
     
-    xy_check = zip(x_A,y_A)
-    xy_truth = zip(x_B,y_B)
+    xy_check = list(zip(x_A,y_A))
+    xy_truth = list(zip(x_B,y_B))
     
     dict_Matchout = match_positions(xy_check,xy_truth,radius)
     
@@ -184,12 +184,13 @@ def run(tbhdu_check, tbhdu_truth, radius=1):
 #    Nfalse = int(tbhdu_check_wneib.header['nfalse']);
 
     new_tbhdu = fits_data.dict_to_tbHDU(dict_Matchout,tbname_out)
-    new_tbhdu.header.update('hierarch truthtbname',tbname_truth,"Name of Truth table used")
-    new_tbhdu.header.update('hierarch ntottruth',Ntotal_truth,"Total number of arcs in Truth table")
-    new_tbhdu.header.update('ntrue',Ntrue,"Number of found objs in Check table")
-    new_tbhdu.header.update('nfalse',Nfalse,"Number of not-found objs in Check table")
-    Ntrue = np.where(new_tbhdu.data.field('XY_MATCH') == True).size
-    Nfalse = np.where(new_tbhdu.data.field('XY_MATCH') == False).size
+    matched = np.asarray(new_tbhdu.data.field('XY_MATCH'), dtype=bool)
+    Ntrue = int(np.count_nonzero(matched))
+    Nfalse = matched.size - Ntrue
+    new_tbhdu.header['hierarch truthtbname'] = (tbname_truth, "Name of Truth table used")
+    new_tbhdu.header['hierarch ntottruth'] = (Ntotal_truth, "Total number of arcs in Truth table")
+    new_tbhdu.header['ntrue'] = (Ntrue, "Number of found objs in Check table")
+    new_tbhdu.header['nfalse'] = (Nfalse, "Number of not-found objs in Check table")
     Ntotal = Ntrue + Nfalse
     logging.debug("Matched table columns/data: %s",new_tbhdu.data)
     

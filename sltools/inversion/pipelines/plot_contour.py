@@ -5,8 +5,7 @@
 """
 Package to plot contour plots
 """
-import plot_utils as pu
-
+from sltools.inversion import plot_utils as pu
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
@@ -39,7 +38,7 @@ def main_plot_contour():
 
     args = parser.parse_args()
 
-    print "plot_contour.py: Plotting file ", args.in_file
+    print("plot_contour.py: Plotting file ", args.in_file)
 
     data = np.loadtxt(args.in_file, unpack = True)
 

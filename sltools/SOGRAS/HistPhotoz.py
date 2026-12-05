@@ -52,7 +52,7 @@ def photoz_plot(pz, e_pz, classtar, mag, mag_err, f):
     pl.ylabel('N', fontsize=25)
     pl.ylim(0,ly+10)
     pl.xlim(0,1)
-    pl.xticks([i*0.2 for i in xrange(0, 5, 1)])
+    pl.xticks([i*0.2 for i in range(0, 5, 1)])
     #pl.savefig(save_path+'Hist_'+f+'_photoz.png')
     pl.savefig('/home/maria/Area_de_Trabalho/SOAR/Photoz_Sogras/'+f+'.png')
 
@@ -73,7 +73,7 @@ def photoz_plot_all(pz, e_pz, classtar, mag, mag_err, pzH, e_pzH, classtarH, mag
     #pl.ylim(0,ly+100)
     #pl.ylim(0,1)
     pl.xlim(0,1)
-    pl.xticks([i*0.2 for i in xrange(0, 5, 1)])
+    pl.xticks([i*0.2 for i in range(0, 5, 1)])
     pl.show()
     pl.savefig('Hist_'+f+'_photoz_Normed.png')
     

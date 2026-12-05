@@ -45,7 +45,7 @@ def radec2xy(hdr,ra,dec):
 
 	skycrd = numpy.array([[ra,dec]])
 
-	pixcrd = wcs.wcs_sky2pix(skycrd,1)
+	pixcrd = wcs.wcs_world2pix(skycrd,1)
 
 	x = pixcrd[0][0]
 
@@ -72,9 +72,9 @@ def xy2radec(hdr,x,y):
 
 	wcs = pywcs.WCS(hdr)
 
-	pixcrd = numpy.array([[x,y]], numpy.float_)
+	pixcrd = numpy.array([[x,y]], numpy.float64)
 
-	skycrd = wcs.wcs_pix2sky(pixcrd,1)
+	skycrd = wcs.wcs_pix2world(pixcrd,1)
 
 	ra = skycrd[0][0]
 

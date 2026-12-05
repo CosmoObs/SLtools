@@ -9,7 +9,7 @@ FIXME - package description
 import getpass
 import os
 import ds9
-import read_catalogs as rcs
+from sltools.inversion import read_catalogs as rcs
 import glob
 
 def main_ds9_control():
@@ -71,8 +71,8 @@ def main_ds9_control():
         if var == "":
             user_reg = []
             count += 1
-            print "Loading image %i of %i" % (count+1, len(sdss_vec))
-            print "Image ID = %i" % red_data[0]["MEM_MATCH_ID"][count]
+            print("Loading image %i of %i" % (count+1, len(sdss_vec)))
+            print("Image ID = %i" % red_data[0]["MEM_MATCH_ID"][count])
             d1.set("frame delete all")
             load_rgb(sdss_vec[count][0], sdss_vec[count][1], \
                      sdss_vec[count][2], d1)
@@ -86,7 +86,7 @@ def main_ds9_control():
             d1.set("frame next")
 #            ds9_match(d1)
         elif var == "reg":
-            print reg_vec[count][0]
+            print(reg_vec[count][0])
             d1.set("regions " + reg_vec[count][0])
         elif var == "regr":
             d1.set("regions delete all")
@@ -99,13 +99,13 @@ def main_ds9_control():
         elif var == "m":
             d1.set("match frame wcs")
         elif var[:4] == "goto":
-            print int(var[5:])
+            print(int(var[5:]))
             count = int(var[5:]) - 2
         else:
-            print "Command", var, "does not exists"
-            print var[:3]
+            print("Command", var, "does not exists")
+            print(var[:3])
 
-        var = raw_input("Command: ")
+        var = input("Command: ")
 #    d1.set("exit")
 
 def save_reg_arc(user_reg, im_id):
@@ -170,5 +170,5 @@ def load_rgb(image_i, image_r, image_g, ds9_obj):
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_ds9_control()

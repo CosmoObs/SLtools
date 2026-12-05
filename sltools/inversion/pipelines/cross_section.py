@@ -8,18 +8,15 @@ Package to compute the NFW cross section'
 
 import math
 
-import radial_models as rm
-
-import elliptical_models as em
-
-import cross_section_sep as cs
+from sltools.inversion import radial_models as rm
+from sltools.inversion import elliptical_models as em
+from . import cross_section_sep as cs
 
 import matplotlib.pyplot as plt
 
 import numpy as np
 
-import constants as cn
-
+from sltools.inversion import constants as cn
 from matplotlib.ticker import NullFormatter
 from matplotlib import rc
 
@@ -37,43 +34,43 @@ def test_PotentialDerivatives():
     ENFW = rm.EnfwAprox()
     PD = em.LensPotDrivatives(ENFW)
     #print dir(PD)
-    print cs.pot_xx(tst['radial'], tst['theta'], tst['a'], tst['b'], \
-                    tst['kappa_s'])
-    print cs.pot_xy(tst['theta'], tst['a'], tst['b'], tst['kappa_s'])
-    print  tst['a']*tst['b']*tst['x1']*\
+    print(cs.pot_xx(tst['radial'], tst['theta'], tst['a'], tst['b'], \
+                    tst['kappa_s']))
+    print(cs.pot_xy(tst['theta'], tst['a'], tst['b'], tst['kappa_s']))
+    print(tst['a']*tst['b']*tst['x1']*\
            cs.j0_function(tst['radial'], tst['theta'], tst['a'], tst['b'], \
-                          tst['kappa_s'])
+                          tst['kappa_s']))
 
 
-    print 'pot_x = ', PD.pot_x(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                               tst['kappa_s'])
-    print 'pot_y = ', PD.pot_y(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                               tst['kappa_s'])
-    print 'pot_xx = ', PD.pot_xx(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                 tst['kappa_s'])
-    print 'pot_yy = ', PD.pot_yy(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                 tst['kappa_s'])
-    print 'pot_xy = ', PD.pot_xy(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                 tst['kappa_s'])
+    print('pot_x = ', PD.pot_x(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                               tst['kappa_s']))
+    print('pot_y = ', PD.pot_y(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                               tst['kappa_s']))
+    print('pot_xx = ', PD.pot_xx(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                 tst['kappa_s']))
+    print('pot_yy = ', PD.pot_yy(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                 tst['kappa_s']))
+    print('pot_xy = ', PD.pot_xy(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                 tst['kappa_s']))
 
     KG = em.KappaGammaEll(ENFW)
 
-    print 'kappa_num = ',  KG.kappa_numeric(tst['x1'], tst['x2'], tst['a'], \
-                                            tst['b'], tst['kappa_s'])
-    print 'kappa_ell = ',  KG.kappa_ell(tst['x1'], tst['x2'], tst['a'], \
-                                        tst['b'], tst['kappa_s'])
-    print 'gamma1 = ',  KG.gamma1(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                  tst['kappa_s'])
-    print 'gamma2 = ',  KG.gamma2(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                  tst['kappa_s'])
-    print 'gamma = ',  KG.gamma(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                tst['kappa_s'])
-    print 'mag_tot = ',  KG.mag_total(tst['x1'], tst['x2'], tst['a'], \
-                                      tst['b'], tst['kappa_s'])
-    print 'mag_all = ', KG.mag_all(tst['x1'], tst['x2'], tst['a'], tst['b'], \
-                                   tst['kappa_s'])
-    print 'mag_inv = ', KG.mag_inv_all(tst['x1'], tst['x2'], tst['a'], \
-                                       tst['b'], tst['kappa_s'])
+    print('kappa_num = ',  KG.kappa_numeric(tst['x1'], tst['x2'], tst['a'], \
+                                            tst['b'], tst['kappa_s']))
+    print('kappa_ell = ',  KG.kappa_ell(tst['x1'], tst['x2'], tst['a'], \
+                                        tst['b'], tst['kappa_s']))
+    print('gamma1 = ',  KG.gamma1(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                  tst['kappa_s']))
+    print('gamma2 = ',  KG.gamma2(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                  tst['kappa_s']))
+    print('gamma = ',  KG.gamma(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                tst['kappa_s']))
+    print('mag_tot = ',  KG.mag_total(tst['x1'], tst['x2'], tst['a'], \
+                                      tst['b'], tst['kappa_s']))
+    print('mag_all = ', KG.mag_all(tst['x1'], tst['x2'], tst['a'], tst['b'], \
+                                   tst['kappa_s']))
+    print('mag_inv = ', KG.mag_inv_all(tst['x1'], tst['x2'], tst['a'], \
+                                       tst['b'], tst['kappa_s']))
 ################################################################################
 
 def plot_critical_lines():
@@ -215,7 +212,7 @@ def plot_constant_distortion():
     plt.xlabel('$x_1$')
     plt.ylabel('$x_2$')
     plt.show()
-    print comp_lens_exact.sigma(tst['a'], tst['b'],  tst['kappa_s'], 10.0)
+    print(comp_lens_exact.sigma(tst['a'], tst['b'],  tst['kappa_s'], 10.0))
 
 ################################################################################
 def cross_section_computation():
@@ -235,15 +232,12 @@ def cross_section_computation():
     comp_lens_exact = em.LensComputation(lens_exact)
 
     r_lambda = 10.0
-<<<<<<< HEAD
+    # Um conflito de merge de 2015 ficou versionado aqui. Mantido o lado HEAD;
+    # a outra versão usava npts = 41, np.linspace(0.078, 0.15, npts) e
+    # np.linspace(0.5, 1.0, npts). Confirme os valores antes de reutilizar.
     npts = 21
     kappa_s_vec = thetha_vec = np.linspace(0.1, 0.15, npts)
     kappa_s_vec2 = thetha_vec = np.linspace(0.06, 0.1, npts)
-=======
-    npts = 41
-    kappa_s_vec = thetha_vec = np.linspace(0.078, 0.15, npts)
-    kappa_s_vec2 = thetha_vec = np.linspace(0.5, 1.0, npts)
->>>>>>> 39c030f53c7856b0e526a71193927eb8a96b134e
 
     file_out1 = open('cross_section1_e' + str(ell) + '.txt', 'w')
     #for ks in kappa_s_vec2:
@@ -265,17 +259,17 @@ def cross_section_computation():
 
         out_str = str('%.10e' % ks) + ' ' + \
                   str('%.10e' % sigma1) + '\n'
-        print out_str
+        print(out_str)
         file_out1.write( out_str )
 
         out_str = str('%.10e' % ks) + ' ' + \
                   str('%.10e' % sigma2) + '\n'
-        print out_str
+        print(out_str)
         file_out2.write( out_str )
 
         out_str = str('%.10e' % ks) + ' ' + \
                   str('%.10e' % sigma3) + '\n'
-        print out_str
+        print(out_str)
         file_out3.write( out_str )
 
     #file_out.close()
@@ -392,15 +386,15 @@ def compare(ell_str):
         diff_rel_ef = math.fabs( (sigma_ef - sigma_q[i])/sigma_ef )
         dif_rel_gk1 = math.fabs( (sigma_gk1 - sigma_q[i])/sigma_gk1 )
         #print ks_pnfw[i], diff_rel_ef, dif_rel_gk1
-        print '----------'
+        print('----------')
         str1 = str(ks_pnfw[i]) + ' ' + str(sigma_ef) + ' ' + str(sigma_gk1) + '\n'
-        print str1
+        print(str1)
         file_out1.write(str1)
 
         str2 =  str(ks_pnfw[i]) + ' ' + str(diff_rel_ef) + ' ' + str(dif_rel_gk1) + '\n'
-        print str2
+        print(str2)
         file_out2.write(str2)
-        print ks_pnfw[i], ks_ef[i], ks_gk[i], a_gk[i], sigma_q[i]
+        print(ks_pnfw[i], ks_ef[i], ks_gk[i], a_gk[i], sigma_q[i])
 
     file_out1.close()
     file_out2.close()
@@ -440,16 +434,16 @@ def compare2(ell_str):
         diff_rel_ef = math.fabs( (sigma_ef - sigma_q[i])/sigma_ef )
         dif_rel_gk1 = math.fabs( (sigma_gk1 - sigma_q[i])/sigma_gk1 )
         #print ks_pnfw[i], diff_rel_ef, dif_rel_gk1
-        print '----------'
+        print('----------')
         str1 = str(ks_pnfw[i]) + ' ' + str(sigma_q[i]) + ' ' + str(sigma_ef) + \
                ' ' + str(sigma_gk1) + '\n'
-        print str1
+        print(str1)
         file_out1.write(str1)
 
         str2 =  str(ks_pnfw[i]) + ' ' + str(diff_rel_ef) + ' ' + str(dif_rel_gk1) + '\n'
-        print str2
+        print(str2)
         file_out2.write(str2)
-        print ks_pnfw[i], ks_ef[i], ks_gk[i], sigma_q[i]
+        print(ks_pnfw[i], ks_ef[i], ks_gk[i], sigma_q[i])
         
     file_out1.close()
     file_out2.close()
@@ -458,9 +452,9 @@ def func_test(x, a, b, c):
     return a*x + b * c*x**2
 
 if __name__ == '__main__':
-    print '---------------------------------------'
-    print 'Module to compute the NFW cross section'
-    print '---------------------------------------'
+    print('---------------------------------------')
+    print('Module to compute the NFW cross section')
+    print('---------------------------------------')
 
     
     #plot_critical_lines()

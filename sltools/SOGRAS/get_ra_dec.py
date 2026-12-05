@@ -105,12 +105,12 @@ def make_sdss_query():
 
         #from1 = 'from Galaxy g, Photoz p'
 
-        print select1, select2, select3, select4, into1
-        print 'from Galaxy g, Photoz p' #from1
-        print str_cond1, str_cond2, str_cond3, str_cond4, str_cond5
-        print
-        print '**********************************************************'
-        print 
+        print(select1, select2, select3, select4, into1)
+        print('from Galaxy g, Photoz p') #from1
+        print(str_cond1, str_cond2, str_cond3, str_cond4, str_cond5)
+        print()
+        print('**********************************************************')
+        print() 
 
 
 #Main Program
@@ -132,7 +132,7 @@ for i in range(len(subdirectories)):
     ra_center.append(radec_center[i][0])
     dec_center.append(radec_center[i][1])
 
-print radec_center
+print(radec_center)
 cs82_impath = '/mnt/cs82_data/CS82_data_products/coadd_V2.3A/images_V2.3A'
 
 cuts2.find_obj(cs82_impath, ra_center, dec_center, subdirectories)

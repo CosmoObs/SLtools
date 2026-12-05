@@ -23,7 +23,7 @@ from sltools.pipelines import table_matching as tbmtch;
 
 def whole_image(X,Y,imagefile,PARAMS,preset):
 
-    centroids = zip(X,Y);
+    centroids = list(zip(X,Y));
     if len(centroids) == 0:
         logging.warning("No objects in given (X,Y lists). Finishing.");
         return False;
@@ -97,8 +97,8 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     PARAMS=['NUMBER','ELONGATION','ELLIPTICITY','ISOAREA_IMAGE','A_IMAGE','B_IMAGE','THETA_IMAGE','X_IMAGE','Y_IMAGE','X2_IMAGE','Y2_IMAGE','XY_IMAGE']
 
     # Object's centroid will be placed over postamp's central point
-    x_i = shape[0]/2;
-    y_i = shape[1]/2;
+    x_i = shape[0]//2;
+    y_i = shape[1]//2;
 
     _tbList = [];
     _flList = [];
@@ -110,15 +110,15 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     X = asarray(D_in['x']);
     Y = asarray(D_in['y']);
 
-    centroids = zip(X,Y);
+    centroids = list(zip(X,Y));
 
     ####################################################################
     # Segment the whole image at once
     # Needs:
     # X , Y , image(FITS) filename and Sextractor arguments/inputs
     selobjimg_W,selobjhdu_W = whole_image(X,Y,imagefile,PARAMS,preset);
-    selobjhdu_W.writeto('Whole_image.fit',clobber=True);
-    pyfits.writeto('Whole_image.fits',selobjimg_W,clobber=True);
+    selobjhdu_W.writeto('Whole_image.fit',overwrite=True);
+    pyfits.writeto('Whole_image.fits',selobjimg_W,overwrite=True);
     ####################################################################
         
     img,hdr = pyfits.getdata(imagefile,header=True);
@@ -138,7 +138,7 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         #
         _obj,_hdr = imcp.snapshot( img, hdr, centroid=o_o, shape=shape );
         file_i = rootname+"_ps"+str(i)+".fits";
-        pyfits.writeto(file_i,_obj,_hdr,clobber=True);
+        pyfits.writeto(file_i,_obj,_hdr,overwrite=True);
         del _obj,_hdr;
         
         logging.info("Poststamp %s created",file_i);
@@ -170,7 +170,7 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     #
     # and do the same for each object
     #
-    for i in xrange(1,len(_tbList)):
+    for i in range(1,len(_tbList)):
         selobjhdu_S = fts.extend_tbHDU(selobjhdu_S,_tbList[i]);
         selobjimg_S = combine.add_images(selobjimg_S,_imList[i],x=xy[i][0],y=xy[i][1]);
 
@@ -181,8 +181,8 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
 
     # And the FITS image, composed by the well segmented objects..
     #
-    selobjhdu_S.writeto('Stamps_compose.fit',clobber=True);
-    pyfits.writeto('Stamps_compose.fits',selobjimg_S,clobber=True)
+    selobjhdu_S.writeto('Stamps_compose.fit',overwrite=True);
+    pyfits.writeto('Stamps_compose.fits',selobjimg_S,overwrite=True)
 
     return;
 
@@ -190,8 +190,8 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
 
 if __name__ == '__main__':
     if len(sys.argv) < 3:
-        print "Usage:\n   %s  <RegionFile.reg> <Image.fits>" % (os.path.basename(sys.argv[0]));
+        print("Usage:\n   %s  <RegionFile.reg> <Image.fits>" % (os.path.basename(sys.argv[0])));
         sys.exit(0);
     run(sys.argv[1],sys.argv[2]);
-    print "Done."
+    print("Done.")
     

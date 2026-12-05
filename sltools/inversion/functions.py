@@ -4,7 +4,7 @@
 """
 Package with stand alone functions of gbclib
 """
-from __future__ import division
+
 
 import astropy.io.fits as pyfits
 
@@ -136,8 +136,8 @@ def generate_substructure(z_lens, n_subs = 5, profil = 1, vdisp_limit = 100):
      - [{},...]     : vector with dictonaries for each substructure
     """
     if profil != 1:
-        print 'Warning: Profile ', profil, ' not implemented yet'
-        print 'Warning: creating substructures using profile 1'
+        print('Warning: Profile ', profil, ' not implemented yet')
+        print('Warning: creating substructures using profile 1')
         profil = 1
     
     position_limit = 5
@@ -207,7 +207,7 @@ def generate_fits_image(xy_matrx, file_name = 'out.fits'):
     hdu = pyfits.PrimaryHDU()
     hdu.data = xy_matrx
 
-    hdu.writeto(file_name, clobber=True)
+    hdu.writeto(file_name, overwrite=True)
 ################################################################################
 def add_slash(str_in):
     """
@@ -300,7 +300,7 @@ def flatten(x):
     result = []
     for el in x:
         #if isinstance(el, (list, tuple)):
-        if hasattr(el, "__iter__") and not isinstance(el, basestring):
+        if hasattr(el, "__iter__") and not isinstance(el, str):
             result.extend(flatten(el))
         else:
             result.append(el)
@@ -320,7 +320,7 @@ def generate_fits_image(xy_matrx, file_name = 'out.fits'):
     hdu = pyfits.PrimaryHDU()
     hdu.data = xy_matrx
 
-    hdu.writeto(file_name, clobber=True)
+    hdu.writeto(file_name, overwrite=True)
 ################################################################################
 def fits_diff(image1, image2, file_name):
     file1 = pyfits.open(image1)
@@ -333,8 +333,8 @@ def fits_diff(image1, image2, file_name):
 
     generate_fits_image(diff, file_name)
 
-    print data1[0][0], data2[0][0], data1[0][0]/data2[0][0]
-    print data1[0][0], data2[0][0]* data1[0][0]/data2[0][0]
+    print(data1[0][0], data2[0][0], data1[0][0]/data2[0][0])
+    print(data1[0][0], data2[0][0]* data1[0][0]/data2[0][0])
 ################################################################################
 def fits_diff_rel(image1, image2, file_name):
     file1 = pyfits.open(image1)
@@ -347,8 +347,8 @@ def fits_diff_rel(image1, image2, file_name):
 
     generate_fits_image(diff, file_name)
 
-    print data1[0][0], data2[0][0], data1[0][0]/data2[0][0]
-    print data1[0][0], data2[0][0]* data1[0][0]/data2[0][0]
+    print(data1[0][0], data2[0][0], data1[0][0]/data2[0][0])
+    print(data1[0][0], data2[0][0]* data1[0][0]/data2[0][0])
 ################################################################################
 def write_log(string_in, file_name):
     """

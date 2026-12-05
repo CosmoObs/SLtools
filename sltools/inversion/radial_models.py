@@ -12,10 +12,10 @@ class NfwLens():
     """
     LensModel = 'NfwLens'
     def __init__(self):
-        print 'NfwLens: Initializing NfwLens'
+        print('NfwLens: Initializing NfwLens')
 ################################################################################
     def testing(self, a, b):
-        print 'NfwLens: testing function ', a, b
+        print('NfwLens: testing function ', a, b)
 ################################################################################
     def f_nfw(self, x):
         """
@@ -60,11 +60,11 @@ class NfwLens():
 ################################################################################
     def kappa(self, x_rad, kappa_s):
         """
-        Return the convergence for the aproximation \kappa_s << 1
+        Return the convergence for the aproximation \\kappa_s << 1
 
         Input:
          - x_rad   float: radial coordinate
-         - kappa_s float: \kappa_s NFW parameter
+         - kappa_s float: \\kappa_s NFW parameter
         Output:
          - list with file names
         """
@@ -77,7 +77,7 @@ class NfwLens():
 
         Input:
          - x_rad   float: radial coordinate
-         - kappa_s float: \kappa_s NFW parameter
+         - kappa_s float: \\kappa_s NFW parameter
         Output:
          - d(kappa(x))/d(x**2)
         """
@@ -93,7 +93,7 @@ class NfwLens():
 
         Input:
          - x_rad   float : radial coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - r_s     float : r_s NFW parameter
         Output:
          - angle deflection
@@ -108,7 +108,7 @@ class NfwLens():
 
         Input:
          - x_rad   float : radial coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - r_s     float : r_s NFW parameter
         Output:
          - angle deflection
@@ -120,7 +120,7 @@ class NfwLens():
         computs the einstei radius by numericaly solves alpha - x = 0
 
         Input:
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - r_s     float : r_s NFW parameter
         Output:
          - angle deflection
@@ -135,22 +135,22 @@ class NfwLens():
 ################################################################################
 class EnfwAprox ():
     """
-    Class to to compute quantities to the NFW considering \kappa_s << 1'
+    Class to to compute quantities to the NFW considering \\kappa_s << 1'
     """
     LensModel = 'EnfwAprox'
     def __init__(self):
-        print 'EnfwAprox: Initializing EnfwAprox'
+        print('EnfwAprox: Initializing EnfwAprox')
 ################################################################################
     def testing(self, a, b):
-        print 'EnfwAprox: testing function ', a, b
+        print('EnfwAprox: testing function ', a, b)
 ################################################################################
     def kappa(self, x_rad, kappa_s):
         """
-        Return the convergence for the aproximation \kappa_s << 1
+        Return the convergence for the aproximation \\kappa_s << 1
 
         Input:
          - x_rad   float : radial coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - nfw convergence
         """
@@ -165,7 +165,7 @@ class EnfwAprox ():
 
         Input:
          - x_rad   float : radial coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d(kappa(x))/d(x**2)
         """
@@ -176,7 +176,7 @@ class EnfwAprox ():
 ################################################################################
 class SisLens (object):
     """
-    Class to to compute quantities to the NFW considering \kappa_s << 1'
+    Class to to compute quantities to the NFW considering \\kappa_s << 1'
     """
     LensModel = 'SisLens'
     def __init__(self):

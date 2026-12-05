@@ -42,7 +42,7 @@ def run(file_name, params=[], args={}, preset='', temp_dir='', quiet=False, arg_
     arg_max_t.update(arg_max)    
     arg_step_t.update(arg_step)
     fits_image = filename;
-    _rootname = string.split( string.replace( fits_image,".fits","" ), sep="/" )[-1]
+    _rootname = fits_image.replace(".fits", "").split(sep="/")[-1]
     f_out=open(_rootname+"_variables.txt","w")
     detect_thresh=np.arange(arg_min_t['DETECT_THRESH'],arg_max_t['DETECT_THRESH'], arg_step_t['DETECT_THRESH'])
     deblend_min=np.arange(arg_min_t['DEBLEND_MINCONT'],arg_max_t['DEBLEND_MINCONT'], arg_step_t['DEBLEND_MINCONT'])
@@ -121,7 +121,7 @@ if __name__ == "__main__" :
 
     if ( len(args) != 1 ):
         parser.print_usage();
-        print "Try '--help' for more info.";
+        print("Try '--help' for more info.");
         sys.exit(0)
         
     infits = args[0];
@@ -145,10 +145,10 @@ if __name__ == "__main__" :
         if not (_out):
             sys.exit(1);
         else:
-            print "SExtraction output files:";
-            print "CATALOG: %s" % (_out['CATALOG']);
-            print "OBJECTS: %s" % (_out['OBJECTS']);
-            print "SEGMENT: %s" % (_out['SEGMENTATION']);
+            print("SExtraction output files:");
+            print("CATALOG: %s" % (_out['CATALOG']));
+            print("OBJECTS: %s" % (_out['OBJECTS']));
+            print("SEGMENT: %s" % (_out['SEGMENTATION']));
     else:
         _out = run(infits, params=params, args=config, preset=preset, temp_dir=temp_dir, quiet=quiet);
         if not (_out):

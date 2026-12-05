@@ -13,12 +13,10 @@ import astropy.io.fits as pyfits
 
 import matplotlib.pylab as plt
 
-import read_catalogs as rc
-
+from sltools.inversion import read_catalogs as rc
 import numpy as np
 
-import functions as fc
-
+from sltools.inversion import functions as fc
 def s82_ra( vec_ra):
     """
     docstring for s82_radec
@@ -106,9 +104,9 @@ def main_redmapper_members():
     plt.ylim(-1.25, 1.25)
     plt.show()
     
-    print sogr_data["ID"]
+    print(sogr_data["ID"])
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_redmapper_members()

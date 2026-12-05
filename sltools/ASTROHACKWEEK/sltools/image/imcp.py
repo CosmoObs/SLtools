@@ -38,7 +38,7 @@ import logging;
 import os
 import astropy.io.fits as pyfits
 import string
-import commands
+import subprocess
 import numpy as np;
 
 import sltools;
@@ -175,8 +175,8 @@ def cutout( img, hdr=None, coord_unit='pixel', xo=0, yo=0, size_unit='pixel', x_
     #
     if ( hdr ):
         hdr = hf.update_coordinates(hdr.copy(), x_ini, y_ini);
-        hdr.update('NAXIS1',x_cut_size);
-        hdr.update('NAXIS2',y_cut_size);
+        hdr['NAXIS1'] = x_cut_size;
+        hdr['NAXIS2'] = y_cut_size;
 
     # Initialize new image, and take all index list..
     #
@@ -192,13 +192,13 @@ def cutout( img, hdr=None, coord_unit='pixel', xo=0, yo=0, size_unit='pixel', x_
     if ( mask ):
         msk = ( mask[0]-y_ini, mask[1]-x_ini )
 
-        zip_m = zip( msk[0], msk[1] );
-        zip_z = zip( ind_z[0], ind_z[1] );
+        zip_m = list(zip( msk[0], msk[1] ));
+        zip_z = list(zip( ind_z[0], ind_z[1] ));
 
         L = list(set(zip_z) - set(zip_m));
 
         try:
-            ind_0, ind_1 = zip(*L);
+            ind_0, ind_1 = list(zip(*L));
             indx = ( np.array(ind_0), np.array(ind_1) );
             imagemnova[ indx ] = 0;
         except:
@@ -455,7 +455,7 @@ if __name__ == "__main__" :
     y = args[2];
     coord_deg = opts.is_coord_deg;
     shape_deg = opts.is_shape_deg;
-    dx,dy = string.split(opts.dim,sep=',');
+    dx,dy = opts.dim.split(sep=',');
     outfits = opts.sufx;
 
     coord = 'degrees' if coord_deg else 'pixel';
@@ -494,7 +494,7 @@ if __name__ == "__main__" :
         os.system('[ -f %s ] && rm -f %s' % (outfits,outfits));
         pyfits.writeto( outfits, imglst[i], hdrlst[i] );
 
-    print >> sys.stdout, "Done.";
+    print("Done.", file=sys.stdout);
     os.chdir( owd );
     sys.exit(0);
 

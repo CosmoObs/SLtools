@@ -4,7 +4,7 @@
 
 import math
 
-from radial_models import NfwLens
+from .radial_models import NfwLens
 
 class PellModels(object):
 ################################################################################
@@ -41,7 +41,7 @@ class PellModels(object):
         phiell = self.phi_ell(x1, x2, a1, a2)
         A = self.A_subs(a1, a2)
         B = self.B_subs(a1, a2)
-        print "mag_tan_inv_pol not finished"
+        print("mag_tan_inv_pol not finished")
 ################################################################################
 
 def kappa_sigma_test(x_1, x_2, ell, b_sis, t0 = 0.0):

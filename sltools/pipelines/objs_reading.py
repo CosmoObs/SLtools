@@ -10,7 +10,7 @@ import astropy.io.fits as pyfits;
 
 import sltools;
 from sltools.image import sextractor,imcp;
-from sltools.catalog. import fits_data as fts;
+from sltools.catalog import fits_data as fts;
 
 # ---
 
@@ -44,7 +44,7 @@ def correlate_SEtables(filenames,centroids):
     _tbList = [];
     # Detect objects corresponding to given centroids..
     #
-    for i in xrange(len(centroids)):
+    for i in range(len(centroids)):
         if filenames[i] != imgname:
             imgname = filenames[i];
             segname = re.sub(".fits","_seg.fits",imgname);
@@ -56,7 +56,7 @@ def correlate_SEtables(filenames,centroids):
         _tbList.append(fts.select_entries(tbhdu_sex,'NUMBER',objID));
 
     new_tbhdu = _tbList[0];
-    for i in xrange(1,len(_tbList)):
+    for i in range(1,len(_tbList)):
         new_tbhdu = extend_tbHDU(new_tbhdu,_tbList[i]);
 
     return new_tbhdu;
@@ -72,7 +72,7 @@ def tabled_images(tbhdu_tbm, x='X', y='Y', filename='filename'):
     """
 
     filenames = tbhdu_tbm.data.field(filename);
-    centroids = zip(tbhdu_tbm.data.field(x),tbhdu_tbm.data.field(y));
+    centroids = list(zip(tbhdu_tbm.data.field(x),tbhdu_tbm.data.field(y)));
 
         # Access the objID (only) image,
 #        _otmp, _htmp = imcp.segstamp( segimg, objID=objID, hdr=hdr, objimg=None, increase=4, relative_increase=True );
@@ -147,8 +147,8 @@ if __name__ == "__main__" :
         #
         stat = _check_config(configfile)
         if not (stat):
-            print >> sys.stderr, "\nError: Given config file, %s, seems not to be a valid one." % (configfile);
-            print >> sys.stderr, "        Check if it has a [default] section and valid <key : value> lines.\n";
+            print("\nError: Given config file, %s, seems not to be a valid one." % (configfile), file=sys.stderr);
+            print("        Check if it has a [default] section and valid <key : value> lines.\n", file=sys.stderr);
             sys.exit(2);
 
         # Try to read it:
@@ -158,7 +158,7 @@ if __name__ == "__main__" :
             if ( config == {} ):
                 raise ValueError;
         except:
-            print >> sys.stderr, "Error: Check your config file. Remember to place SE's options below [default] section.";
+            print("Error: Check your config file. Remember to place SE's options below [default] section.", file=sys.stderr);
             sys.exit(2);
 
     else:
@@ -171,7 +171,7 @@ if __name__ == "__main__" :
         params = open( paramsfile ).readlines();
         params = regexp.line_filter( params, comments="#" );
     except:
-        print >> sys.stderr, "Error: No SE's parameters file (.param). Use -p option to pass the filename.";
+        print("Error: No SE's parameters file (.param). Use -p option to pass the filename.", file=sys.stderr);
         sys.exit(1);
 
     # ===================================================================================
@@ -198,10 +198,10 @@ if __name__ == "__main__" :
         outdic = readout_objs( owd+fits_image, params, config['default'], header=use_header, increase=float(increase), preset=instrument );
 
     if ( outdic == False ):
-        print >> sys.stderr,"Finished.";
+        print("Finished.", file=sys.stderr);
         sys.exit(1);
     if ( outdic == None ):
-        print >> sys.stdout,"Finished.";
+        print("Finished.", file=sys.stdout);
         sys.exit(0);
 
     objIDs = outdic['IDs'];
@@ -211,15 +211,15 @@ if __name__ == "__main__" :
 
     # And for each object array in list, write down their pixels ;-)
     #
-    for i in xrange( len(objIDs) ):
+    for i in range( len(objIDs) ):
 
-        print >> sys.stdout, "Writing object (id:) %s image..." % (objIDs[i]);
+        print("Writing object (id:) %s image..." % (objIDs[i]), file=sys.stdout);
         outname = out_name+"%04d.fits" % (objIDs[i]);
         os.system( 'rm %s &> /dev/null' % (outname) );
         pyfits.writeto( outname, objs_list[i], hdrs_list[i] );
 
 
-    print >> sys.stdout, "Done.";
+    print("Done.", file=sys.stdout);
     os.chdir( owd );
     sys.exit(0);
 

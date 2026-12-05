@@ -7,7 +7,7 @@ Package to compute cosmological quantities
 
 import numpy as np
 
-import constants as const
+from . import constants as const
 
 from math import sqrt
 
@@ -90,7 +90,7 @@ class CosmologyLcdm():
         if abs(self.__omega0_k) <= 10E-8:
             return out[0]
         else:
-            print 'ERROR in int_flat: you showld use a flat cosmology'
+            print('ERROR in int_flat: you showld use a flat cosmology')
             return 0.0
 
         #zf_minus_zi = z_final - z_init

@@ -14,7 +14,7 @@ def find_obj(path, coordinates_RA, coordinates_DEC, obj_id):
 
 
    for i in range(0,len(file_list)):
-      print "Working in file:",file_list[i][len(path)+1:]
+      print("Working in file:",file_list[i][len(path)+1:])
 
       im_hdulist = pyfits.open(file_list[i])
       im_header = im_hdulist[0].header
@@ -27,7 +27,7 @@ def find_obj(path, coordinates_RA, coordinates_DEC, obj_id):
       for j in range(0,len(coordinates_RA)):
          coord_XY = radec2xy(file_list[i],coordinates_RA[j],coordinates_DEC[j]) 
          if coord_XY[0]>0 and coord_XY[0]<n_axis1 and coord_XY[1]>0 and coord_XY[1]<n_axis2:
-            print j, coord_XY
+            print(j, coord_XY)
             comand = 'imcp.py ' + str(file_list[i]) + ' ' + str(coord_XY[0]) + ' ' + str(coord_XY[1]) + ' -s 900,900 -o ' +  '_'  + str(obj_id[n]) + "_" + str(file_list[i][len(path)+1:]) + '_' #comando para fazer o corte nas imagens
 
 

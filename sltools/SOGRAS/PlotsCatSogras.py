@@ -219,7 +219,7 @@ def hist_R(r1, r2, tm1, tm2, save_path,f):
 
 
 def hist_PA(pa1, pa2, tm1, tm2, save_path,f):
-    binP= [i for i in xrange(-100, 101, 5)]
+    binP= [i for i in range(-100, 101, 5)]
     lmt_y=max(pl.hist(pa1, bins=binP)[0])
     #lmt_y = max(max(pl.hist(pa1, bins=binP)[0]),max(pl.hist(pa2, bins=binP)[0]))
     pl.clf()

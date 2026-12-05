@@ -7,16 +7,13 @@
 FIXME - package description
 """
 
-import read_catalogs as rc
-
+from sltools.inversion import read_catalogs as rc
 import sdss2image as si
 
-import coordinates as cor
-
+from sltools.inversion import coordinates as cor
 import matplotlib.pylab as plt
 
-import position_match as pm
-
+from sltools.inversion import position_match as pm
 import astropy.io.fits as pyfits
 
 import numpy as np
@@ -40,10 +37,10 @@ def main_redmapper():
     red_data, red_names = rc.read_catalog("cs82_redmapper")
 
 
-    print mem_names
-    print red_names
+    print(mem_names)
+    print(red_names)
 
-    print len(red_data["RA"])
+    print(len(red_data["RA"]))
     ids = np.unique(mem_data["MEM_MATCH_ID"])
 
     for i in range(1, 10):
@@ -77,17 +74,17 @@ def make_redmapper_reg():
     red_data, red_names = rc.read_catalog("cs82_redmapper")
 
 
-    print mem_names
-    print red_names
-    print len(red_data["RA"])
+    print(mem_names)
+    print(red_names)
+    print(len(red_data["RA"]))
     ids = np.unique(mem_data["MEM_MATCH_ID"])
 
     str_reg = ""
 
-    print names
+    print(names)
 
     for i in range(len(ids)):
-        print i, str(ids[i]) + ":"
+        print(i, str(ids[i]) + ":")
         str_reg = "fk5\n"
 
         f_reg = open( str(ids[i]) + ".reg", "w" )
@@ -117,19 +114,19 @@ def download_sdss_coadd():
     for i in range(len(red_data["RA"])):
         ra_red = red_data["RA"][i]
         dec_red = red_data["DEC"][i]
-        print i, ra_red, dec_red
+        print(i, ra_red, dec_red)
         time.sleep(2)
         names = si.get_sdss_tiles_within(ra_red, dec_red, "g", win = 1, \
                                          stripe82 = True)
-        print names
+        print(names)
         time.sleep(1)
         names = si.get_sdss_tiles_within(ra_red, dec_red, "r", win = 1, \
                                          stripe82 = True)
-        print names
+        print(names)
         time.sleep(1)
         names = si.get_sdss_tiles_within(ra_red, dec_red, "i", win = 1, \
                                          stripe82 = True)
-        print names
+        print(names)
 
 
 def red_sdss_ds9(cat_position):
@@ -147,7 +144,7 @@ def red_sdss_ds9(cat_position):
     red_id = red_data["MEM_MATCH_ID"][cat_position]
     names = si.get_sdss_tiles_within(red_data["RA"][cat_position], \
                    red_data["DEC"][cat_position], "g", win = 1, stripe82 = True)
-    print names
+    print(names)
     sdss_dir = os.environ["SDSS_IMAGE_DIR"]
     imi = []
     img = []
@@ -168,10 +165,10 @@ def red_sdss_ds9(cat_position):
               str(red_id) + ".reg"
 
 
-    print imi
-    print imr
-    print img
-    print str_cmd
+    print(imi)
+    print(imr)
+    print(img)
+    print(str_cmd)
     os.system(str_cmd)
 
 
@@ -202,9 +199,9 @@ def red_cluster_size():
         dist.append(max_res)
 
         if max_res[0] > 7:
-            print i, str(ids[i]) + ":"
-            print red_data["RA"][i], red_data["DEC"][i]
-            print max_res
+            print(i, str(ids[i]) + ":")
+            print(red_data["RA"][i], red_data["DEC"][i])
+            print(max_res)
         """
         names = si.get_sdss_tiles_within(red_data["RA"][i], \
             red_data["DEC"][i], "g", win = 6, stripe82 = True)
@@ -217,7 +214,7 @@ def red_cluster_size():
         time.sleep(1)
         """
 
-    print max(dist)
+    print(max(dist))
 
     """
     plt.plot(red_data["RA"][963], red_data["DEC"][963], ".")
@@ -240,7 +237,7 @@ def find_cs82_image():
      -
     #FIXME - finish documentation
     """
-    print "find_cs82_im"
+    print("find_cs82_im")
     red_data, red_names = rc.read_catalog("cs82_redmapper")
 
     limits, imgs = cor.cs82_limits()
@@ -275,7 +272,7 @@ def find_cs82_image():
                 str_out += imgs[i][len(cs82_path) + 1 : len(cs82_path) + 10]
                 if pix_xy[0] > 0 and  pix_xy[0] < 21000 and \
                    pix_xy[1] > 0 and  pix_xy[1] < 21000:
-                   print str_out
+                   print(str_out)
 #                print red_data["MEM_MATCH_ID"][j], red_data["RA"][j], \
 #                      red_data["DEC"][j]
 
@@ -296,7 +293,7 @@ def find_sdss_image():
 
     for i in range(31, len(red_data["RA"])):
         time.sleep(1)
-        print i
+        print(i)
         names = si.get_sdss_tiles_within(red_data["RA"][i], \
                               red_data["DEC"][i], "i", win = 5, stripe82 = True)
 
@@ -319,7 +316,7 @@ def find_sdss_image():
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     #main_redmapper()
 #    make_redmapper_reg()
 #    for i in range(11, 20):

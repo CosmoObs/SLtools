@@ -7,7 +7,7 @@ import math
 
 from scipy import integrate
 
-import constants as cn
+from . import constants as cn
 
 import numpy as np
 
@@ -239,4 +239,4 @@ if __name__ == '__main__':
     #print d_function(2.0, 0.5, 1.5, 1.0)
     #print kappa_mag_zero_minus(2.0, 0.5, 1.5, 1.0)
     #print kappa_mag_zero_plus(2.0, 0.5, 1.5, 1.0)
-    print critica_curve_tangential(0.00000001, 1.1, 1.0, 1.0)
+    print(critica_curve_tangential(0.00000001, 1.1, 1.0, 1.0))

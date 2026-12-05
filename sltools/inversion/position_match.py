@@ -9,7 +9,7 @@ FIXME - package to make positions match
 import numpy as np
 import math
 
-import functions as fc
+from . import functions as fc
 
 def max_diff(ra_ref, dec_ref, ra_vec, dec_vec):
     """
@@ -98,9 +98,9 @@ def main_position_match():
      -
     #FIXME - finish documentation
     """
-    print "Hello world! from main_position_match()"
+    print("Hello world! from main_position_match()")
 
 if __name__ == '__main__':
 
-    print "Hello world!"
+    print("Hello world!")
     main_position_match()

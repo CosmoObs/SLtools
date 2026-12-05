@@ -60,7 +60,7 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
 
     # Detect objects corresponding to given centroids..
     #
-    XY = zip(asarray(D_in['x']),asarray(D_in['y']));
+    XY = list(zip(asarray(D_in['x']),asarray(D_in['y'])));
     
     logging.debug("Input ['x'],['y'] points: %s" % (XY));
     
@@ -170,5 +170,5 @@ if __name__ == '__main__' :
         outname = catfile+re.sub(".reg",".csv",regionfile);
         asc.dict_to_csv(D_out,filename=outname,fieldnames=['filename','x','y','color','segmented','id','objfile']);
     
-    print >> sys.stdout, "Done.";
+    print("Done.", file=sys.stdout);
     sys.exit(0);

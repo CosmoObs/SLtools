@@ -30,7 +30,7 @@ def scattergrid(points,sizes=[],colors=[]):
     if len(points) != len(sizes)  and  len(sizes) != 0:
         return False;
 
-    RA,DEC = zip(*points);
+    RA,DEC = list(zip(*points));
     RA_min = min(RA);
     RA_max = max(RA);
     DEC_min = min(DEC);
@@ -43,14 +43,14 @@ def scattergrid(points,sizes=[],colors=[]):
     sizes = 100 * (sizes-sizes.min()) / (sizes.max()-sizes.min())
     sizes = sizes.astype('uint32').tolist();
 
-    x,y = zip(*points);
+    x,y = list(zip(*points));
 
     # Sort the data just to get it(the plot) right done when
     # 'scatter' run through datasets.
-    tosort_ = zip(sizes,colors,x,y);
+    tosort_ = list(zip(sizes,colors,x,y));
     tosort_.sort();
     tosort_.reverse();
-    sizes,colors,x,y = zip(*tosort_);
+    sizes,colors,x,y = list(zip(*tosort_));
     #
 
     plt.set_cmap('hot');

@@ -7,13 +7,12 @@
 Package to compute to projected mass distrubution
 """
 
-import composite_model
+from sltools.inversion import composite_model
 import argparse
 import astropy.io.fits as pyfits
 import math
-import functions
-import lenstool
-
+from sltools.inversion import functions
+from sltools.inversion import lenstool
 import numpy as np
 import matplotlib.pylab as plt
 
@@ -36,7 +35,7 @@ def main_compute_projmass(args):
     pix_dim = math.fabs(k_map[0].header["CDELT1"])
     pix_unit = k_map[0].header["CUNIT1"]
     if pix_unit != "deg":
-        print "Error, pixel unit not in deg"
+        print("Error, pixel unit not in deg")
     shape = k_map[0].data.shape
 
     x_axis = np.linspace(-(shape[0] - 1.0)/2.0*pix_dim , \
@@ -49,7 +48,7 @@ def main_compute_projmass(args):
             if x_axis[i_x]**2.0 + y_axis[i_y]**2.0 < args.radius**2.0:
                 #k_data_tmp[i_x][i_y] = 0.0
                 proj_mass += k_data_tmp[i_x][i_y]
-    print "%fe14 M_sol" % proj_mass
+    print("%fe14 M_sol" % proj_mass)
 
     if args.plot_cont:
         circ = functions.make_circunference(args.radius*3600, 0, 0)

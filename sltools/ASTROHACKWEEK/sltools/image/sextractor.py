@@ -338,7 +338,7 @@ def run(filename, params=[], args={}, preset='', temp_dir='', quiet=False):
     # ==========================================================================
     # WRITE DOWN "default.conv" for sextractor if necessary..
     #
-    if (not args.has_key('filter_name')  or  args['filter_name']=='default.conv'):
+    if ('filter_name' not in args  or  args['filter_name']=='default.conv'):
         conv_file = temp_dir+'default.conv';
         args.update( {'filter_name' : conv_file} );
         fp = open(conv_file,'w');
@@ -358,7 +358,7 @@ def run(filename, params=[], args={}, preset='', temp_dir='', quiet=False):
     #
     cmd_line = '';
     for key in cargs:
-        cmd_line = cmd_line + ' -' + string.upper(key) + ' ' + re.sub( "\s+","",str(cargs[key]));
+        cmd_line = cmd_line + ' -' + key.upper() + ' ' + re.sub( "\\s+","",str(cargs[key]));
 
     # Run sex..
     #
@@ -422,7 +422,7 @@ def run_segobj(filename, params=[], args={}, preset='', temp_dir='', quiet=False
     
     # Now we set some Sextractor arguments for this script purposes..
     #
-    _rootname = string.split( string.replace( fits_image,".fits","" ), sep="/" )[-1];
+    _rootname = fits_image.replace(".fits", "").split(sep="/")[-1];
     objimgname = _rootname+'_obj.fits';
     segimgname = _rootname+'_seg.fits';
     catfilename = _rootname+'_cat.fit';
@@ -491,7 +491,7 @@ def flags_counter(hdu_cat,_id):
     flag=catalogs_data[i]['FLAGS']
     flag=bin(flag)
     flag=str(flag)
-    flag=string.replace(flag,"0b","")
+    flag=flag.replace("0b", "")
     flags_list=[0,0,0,0,0,0,0,0,0]
     for j in range(0,len(flag)):
             if int(flag)==0:
@@ -508,12 +508,12 @@ def read_config(SE_configfile):
     
     def valid_line(w):
         return ( not (bool(re.search("^$",w))  or  bool(re.search("^#",w))) );
-    lines = filter( valid_line, [ rs("#.*","",rs("\s+"," ",rs("^\s*","",w.rstrip("\n")))) for w in open(SE_configfile).readlines() ]);
+    lines = list(filter( valid_line, [ rs("#.*","",rs("\\s+"," ",rs("^\\s*","",w.rstrip("\n")))) for w in open(SE_configfile).readlines() ]));
     
     config={};
     for each_line in lines:
-        _line = string.split(each_line,sep=" ");
-        config[_line[0]] = string.join(_line[1:],sep="");
+        _line = each_line.split(sep=" ");
+        config[_line[0]] = "".join(_line[1:]);
     
     return config;
 
@@ -558,7 +558,7 @@ if __name__ == "__main__" :
 
     if ( len(args) != 1 ):
         parser.print_usage();
-        print "Try '--help' for more info.";
+        print("Try '--help' for more info.");
         sys.exit(0)
         
     infits = args[0];
@@ -582,10 +582,10 @@ if __name__ == "__main__" :
         if not (_out):
             sys.exit(1);
         else:
-            print "SExtraction output files:";
-            print "CATALOG: %s" % (_out['CATALOG']);
-            print "OBJECTS: %s" % (_out['OBJECTS']);
-            print "SEGMENT: %s" % (_out['SEGMENTATION']);
+            print("SExtraction output files:");
+            print("CATALOG: %s" % (_out['CATALOG']));
+            print("OBJECTS: %s" % (_out['OBJECTS']));
+            print("SEGMENT: %s" % (_out['SEGMENTATION']));
     else:
         _out = run(infits, params=params, args=config, preset=preset, temp_dir=temp_dir, quiet=quiet);
         if not (_out):

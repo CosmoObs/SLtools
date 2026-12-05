@@ -17,7 +17,7 @@ my_path='/home/maria/Area_de_Trabalho/SOAR/Galclean_Analisys_Final/'
 files=os.listdir(my_path)
 
 cat_ord, cat_no_ord = [],[]
-for i in xrange(len(files)):
+for i in range(len(files)):
     if re.search('_z.txt', files[i]):
         cat_no_ord.append(files[i])                        # list of ordenated cat
     elif re.search('_z_ordenado.txt', files[i]):

@@ -5,13 +5,11 @@
 """Pipeline to make several lens inversion using lenstool"""
 import numpy as np
 
-import functions as fc
+from sltools.inversion import functions as fc
+from sltools.inversion import lenstool as lt
+from . import plot_curves as pc
 
-import lenstool as lt
-
-import plot_curves as pc
-
-import parser as ps
+from . import parser as ps
 
 import os
 
@@ -29,19 +27,19 @@ def add_subs_parfile(lens_file, n_subs):
     Output:
      - NONE
     """
-    print 'Adding substructures to:', lens_file
+    print('Adding substructures to:', lens_file)
     subs_lens = fc.generate_substructure( z_lens = 1.0, n_subs = n_subs, \
                                           vdisp_limit = 200 )
 
     main_lens = fc.extract_second_identifiers(lens_file, 'potential')
 
-    print '    The file', lens_file, 'has', len(main_lens), 'main lenses'
-    print '    Adding', len(subs_lens), 'more lenses'
+    print('    The file', lens_file, 'has', len(main_lens), 'main lenses')
+    print('    Adding', len(subs_lens), 'more lenses')
     
     all_lens = []
     all_lens.append(subs_lens)
     for i in range(len(main_lens)):
-        for j in main_lens[i].keys():
+        for j in list(main_lens[i].keys()):
             main_lens[i][j] = float(main_lens[i][j][0])
         all_lens[0].append(main_lens[i])
 
@@ -152,7 +150,7 @@ def make_single_inversion(args, plt_show = False, inversion_id = 1):
     #removing the image with lower magnification (usualy < 1) to disconsider
     #the central image
     if len(lenstool_img_pos) > 4:
-        print "Found more than 4 multiple images"
+        print("Found more than 4 multiple images")
         lenstool_img_mag = lt.read_amplification()
         min_index = lenstool_img_mag[0].index(min(lenstool_img_mag[0]))
 
@@ -233,12 +231,12 @@ def main_inversion_stat_py():
     ps.parser_file(args)
 
     if not os.path.isfile(args.input_file):
-        print "error:", args.input_file, "does not exists"
+        print("error:", args.input_file, "does not exists")
         return 0
 
-    print '------------------------------------------------------------'
-    print 'Module to make lens inversion for several simulated systems '
-    print '------------------------------------------------------------'
+    print('------------------------------------------------------------')
+    print('Module to make lens inversion for several simulated systems ')
+    print('------------------------------------------------------------')
     optimization_result = []
     optm_ell = []
     optm_vdisp = []
@@ -256,7 +254,7 @@ def main_inversion_stat_py():
         f_optm_out.write(str_out)
     f_optm_out.close()
 
-    print optimization_result
+    print(optimization_result)
 
     #Renaming the folder with outputs
     args.ellipticite = lt.extract_parameter(args.lens_file, 'ellipticite')[0][0]
@@ -278,7 +276,7 @@ def main_inversion_stat_py():
     os.makedirs(dst_dir + "_extra/")
     for i in glob.glob("*extra.txt*"):
         shutil.move(i, dst_dir + "_extra/")
-    print 'Result saved at', dst_dir
+    print('Result saved at', dst_dir)
 ################################################################################
 # MAIN #########################################################################
 ################################################################################

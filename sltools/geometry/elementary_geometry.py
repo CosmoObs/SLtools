@@ -11,9 +11,9 @@ def three_points_to_circle(p1, p2, p3):
     Function that calculates circle parameters defined by three points.
     
     Input:
-	 - p1 [float,float] : pair (x,y) of coordinates of the 1st point
-	 - p2 [float,float] : pair (x,y) of coordinates of the 2nd point
-	 - p3 [float,float] : pair (x,y) of coordinates of the 3rd point
+         - p1 [float,float] : pair (x,y) of coordinates of the 1st point
+         - p2 [float,float] : pair (x,y) of coordinates of the 2nd point
+         - p3 [float,float] : pair (x,y) of coordinates of the 3rd point
         
     Output:
      - float : center x coordinate
@@ -32,57 +32,57 @@ def three_points_to_circle(p1, p2, p3):
 
 
 def three_points_to_circle_2(p1, p2, p3):
-	"""
-	Determines the circunference that passes through 3 points.
+        """
+        Determines the circunference that passes through 3 points.
 
-	Given 3 points (x,y) on a plane, returns circunference radius and center. 
+        Given 3 points (x,y) on a plane, returns circunference radius and center. 
         The method implemented
-	in this funcion is the one described in 
+        in this funcion is the one described in 
         <A HREF="http://en.wikipedia.org/wiki/Circumcircle"> 
-	CircumcircleWikipedia</A> .
+        CircumcircleWikipedia</A> .
 
-	Input:
-	 - p1 [float,float] : pair (x,y) of coordinates of the 1st point
-	 - p2 [float,float] : pair (x,y) of coordinates of the 2nd point
-	 - p3 [float,float] : pair (x,y) of coordinates of the 3rd point
+        Input:
+         - p1 [float,float] : pair (x,y) of coordinates of the 1st point
+         - p2 [float,float] : pair (x,y) of coordinates of the 2nd point
+         - p3 [float,float] : pair (x,y) of coordinates of the 3rd point
 
-	Output: 
-	 - float : x position of the circunference center
-	 - float : y position of the circunference center
+        Output: 
+         - float : x position of the circunference center
+         - float : y position of the circunference center
          - float : circunference radius
 
 
-	"""
+        """
 
-	x1, y1 = p1
-	x2, y2 = p2
-	x3, y3 = p3
+        x1, y1 = p1
+        x2, y2 = p2
+        x3, y3 = p3
 
-	# definitions
-	P1_P2 = ( (x1 - x2)**2 + (y1 - y2)**2 )**0.5
-	P2_P3 = ( (x2 - x3)**2 + (y2 - y3)**2 )**0.5
-	P3_P1 = ( (x3 - x1)**2 + (y3 - y1)**2 )**0.5
-	P1_P2_vec_P2_P3 = abs( (x1 - x2)*(y2 - y3) - (x2 - x3)*(y1 - y2) )
-	# ==================================================================
-	# radius
+        # definitions
+        P1_P2 = ( (x1 - x2)**2 + (y1 - y2)**2 )**0.5
+        P2_P3 = ( (x2 - x3)**2 + (y2 - y3)**2 )**0.5
+        P3_P1 = ( (x3 - x1)**2 + (y3 - y1)**2 )**0.5
+        P1_P2_vec_P2_P3 = abs( (x1 - x2)*(y2 - y3) - (x2 - x3)*(y1 - y2) )
+        # ==================================================================
+        # radius
 
-	R = (P1_P2 * P2_P3 * P3_P1)/( 2*P1_P2_vec_P2_P3 )
+        R = (P1_P2 * P2_P3 * P3_P1)/( 2*P1_P2_vec_P2_P3 )
 
-	# definitions
-	alpha = ( P2_P3**2 * ( ( (x1 - x2)* (x1 - x3) ) + ( (y1 - y2)* (y1 - y3) ) ) )/ \
+        # definitions
+        alpha = ( P2_P3**2 * ( ( (x1 - x2)* (x1 - x3) ) + ( (y1 - y2)* (y1 - y3) ) ) )/ \
 (2*P1_P2_vec_P2_P3**2)
-	beta  = ( P3_P1**2 * ( ( (x2 - x1)* (x2 - x3) ) + ( (y2 - y1)* (y2 - y3) ) ) )/ \
+        beta  = ( P3_P1**2 * ( ( (x2 - x1)* (x2 - x3) ) + ( (y2 - y1)* (y2 - y3) ) ) )/ \
 (2*P1_P2_vec_P2_P3**2)
-	gamma = ( P1_P2**2 * ( ( (x3 - x1)* (x3 - x2) ) + ( (y3 - y1)* (y3 - y2) ) ) )/ \
+        gamma = ( P1_P2**2 * ( ( (x3 - x1)* (x3 - x2) ) + ( (y3 - y1)* (y3 - y2) ) ) )/ \
 (2*P1_P2_vec_P2_P3**2)
-	# ==================================================================
-	# center (x0, y0)
+        # ==================================================================
+        # center (x0, y0)
 
-	x0 = alpha*x1 + beta*x2 + gamma*x3
-	y0 = alpha*y1 + beta*y2 + gamma*y3
+        x0 = alpha*x1 + beta*x2 + gamma*x3
+        y0 = alpha*y1 + beta*y2 + gamma*y3
 
 
-	return x0, y0, R
+        return x0, y0, R
 
 
 def get_intercept_point(theta,b_t,phi,b_p):
@@ -106,7 +106,7 @@ def get_intercept_point(theta,b_t,phi,b_p):
     a_p=tan(phi)
     Flag=0
     if(fabs(a_t-a_p)<0.001):
-        print "parallels found"
+        print("parallels found")
         Flag=1
         xi=0
         yi=0

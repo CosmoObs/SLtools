@@ -14,7 +14,7 @@ import astropy.io.fits as pyfits;
 import numpy
 
 try:
-    import pywcs
+    import astropy.wcs as pywcs
 except ImportError:
     import astropy.wcs as pywcs
 
@@ -52,14 +52,14 @@ def get_pixelscale(hdr):
             CD2_2 = float(hdr['CDELT2']);
         except:
             CD1_1 = CD1_2 = CD2_1 = CD2_2 = 1;
-            print "Unable to find the pixel size value";
+            print("Unable to find the pixel size value");
 
     try:
         CUNIT1 = str(hdr['CUNIT1']);
         CUNIT2 = str(hdr['CUNIT2']);
     except:
-        print >> sys.stderr, "Warning: Unable to find 'CUNIT[1|2]' parameters in header instance for image coordinates unit.";
-        print >> sys.stderr, "         Degrees ('deg') is being used as default unit value.";
+        print("Warning: Unable to find 'CUNIT[1|2]' parameters in header instance for image coordinates unit.", file=sys.stderr);
+        print("         Degrees ('deg') is being used as default unit value.", file=sys.stderr);
         CUNIT1 = 'deg';
         CUNIT2 = 'deg';
 
@@ -68,9 +68,9 @@ def get_pixelscale(hdr):
     # Convertion from degrees to arcsec units..
     #
     if ( CUNIT1 != CUNIT2 ):
-        print >> sys.stderr, "Error: I do not have support for different per-axis pixel resolutions.";
-	print >> sys.stderr, "Error: CUNIT1: %s , CUNIT2: %s" % (CUNIT1,CUNIT2)
-	return None
+        print("Error: I do not have support for different per-axis pixel resolutions.", file=sys.stderr);
+        print("Error: CUNIT1: %s , CUNIT2: %s" % (CUNIT1,CUNIT2), file=sys.stderr)
+        return None
 
     # Scale is given, using CD1_1, CD1_2, CD2_1, CD2_2 header keys:
     #
@@ -177,7 +177,7 @@ def get_ra_dec_limits(image):
     dec_centre = hdr['CRVAL2']
     pixcrd = numpy.array([[1,1],[naxis1,naxis2]])
 
-    skycrd = wcs.wcs_pix2sky(pixcrd,1)
+    skycrd = wcs.wcs_pix2world(pixcrd,1)
 
     ra_min = skycrd[0][0]
     dec_min = skycrd[0][1]
@@ -212,7 +212,7 @@ def get_header_parameter( image_file, *parargs ):
             param_list.append( _header[_param] ); 
 
         except:
-            print >> sys.stderr, "Warning: Unable to find this parameter in header instance for image coordinates unit.";
+            print("Warning: Unable to find this parameter in header instance for image coordinates unit.", file=sys.stderr);
             param_list.append(None) 
        
     return (param_list);

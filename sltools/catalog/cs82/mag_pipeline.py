@@ -38,7 +38,7 @@
 
 
 
-from __future__ import division
+
 from ast import literal_eval as lit
 import sys
 import os
@@ -147,12 +147,12 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
 
         header_vals = []
 
-        for i in xrange(len(header_info)):
+        for i in range(len(header_info)):
 
             header_vals.append(hdulist[0].header.get(header_info[i]))
 
             if hdulist[0].header.get(header_info[i]) == None:
-                print "The field "+header_info[i]+ " wasn't found in the header. 'None' will be taken as its value."
+                print("The field "+header_info[i]+ " wasn't found in the header. 'None' will be taken as its value.")
 
         tile_ra = header_vals[0]
         tile_dec = header_vals[1]
@@ -164,11 +164,11 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
 
 
     if field_names[0] not in column_names:
-        print field_names[0]+" is not present in this FITS file! Aborting... "
+        print(field_names[0]+" is not present in this FITS file! Aborting... ")
         sys.exit(1)
 
     elif field_names[1] not in column_names:
-        print field_names[1]+" is not present in this FITS file! Aborting... "
+        print(field_names[1]+" is not present in this FITS file! Aborting... ")
         sys.exit(1)
 
     else:
@@ -187,19 +187,19 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
             stell_mask = (class_star > stell_idx)
 
     except:
-        print "There's no field called CLASS_STAR to perform a cut. All objects will be considered."
+        print("There's no field called CLASS_STAR to perform a cut. All objects will be considered.")
         class_star = (np.zeros(len(hdudata)) == 0)
 
 
 
     if flag_cut:
 
-        print 'Cutting in FLAGS = 0 for calculation purposes only...'
+        print('Cutting in FLAGS = 0 for calculation purposes only...')
         try:
             flags = hdudata.field('FLAGS').astype(np.float64)
             flag_mask = (flags == 0)
         except:
-            print "There's no field called FLAGS to perform a cut. All objects will be considered."
+            print("There's no field called FLAGS to perform a cut. All objects will be considered.")
             flag_mask = (np.zeros(len(hdudata)) == 0)
 
     else:
@@ -325,9 +325,9 @@ if __name__ == "__main__" :
 
   
     if (len(args)!=3):
-        print "\n\nThe number of arguments is wrong. Check documentation for usage instructions:\n\n";
+        print("\n\nThe number of arguments is wrong. Check documentation for usage instructions:\n\n");
         parser.print_help();
-        print "";
+        print("");
         sys.exit(1);
     
 
@@ -348,7 +348,7 @@ if __name__ == "__main__" :
 
     for i in range(len(filenames)):
 
-        print i
+        print(i)
        
         results.append(mag_pipeline(filenames[i], field_names, folder_path, mag_inf, bin_size, gal_cut, flag_cut, mag99, S2N_cut, stell_idx, plot_inf, plot_sup))
 

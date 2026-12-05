@@ -39,8 +39,8 @@ def open_file(filename, output):
     fdata.close()
 
 # outputting low and high z files
-for i in xrange(len(low_z)):
+for i in range(len(low_z)):
     open_file(low_z[i], 'Sogras_Galclean_Low_z.txt')
 
-for i in xrange(len(high_z)):
+for i in range(len(high_z)):
     open_file(high_z[i],'Sogras_Galclean_High_z.txt')

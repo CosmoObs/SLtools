@@ -15,6 +15,8 @@ import sys
 import logging
 import os
 import re
+import shutil
+import subprocess
 import string
 import astropy.io.fits as pyfits
 import numpy as np
@@ -236,6 +238,11 @@ def presets(instrument):
     return instrument in instrument_presets and instrument_presets[instrument] or {}
 
 
+def executable():
+    """Return the SExtractor command: 'sex' or, as in Debian, 'source-extractor'."""
+    return shutil.which('sex') or shutil.which('source-extractor') or 'sex'
+
+
 #=======================================================================
 def run(filename, params=[], args={}, preset='', temp_dir='', quiet=False):
     """
@@ -302,47 +309,43 @@ def run(filename, params=[], args={}, preset='', temp_dir='', quiet=False):
     fits_image = filename
     if temp_dir != '':
         temp_dir = str(temp_dir)+'/'
-    
+
+    # As chaves do SExtractor não diferenciam maiúsculas; normalizar evita que a
+    # mesma opção apareça duas vezes na linha de comando com valores diferentes.
+    args = {key.upper(): value for key, value in args.items()}
+
     # Object features to output..
     #
     if params != []:
         param_file = temp_dir+'run_sex.param'
-        args.update( {'parameters_name' : param_file} )
-        fparam = open(param_file,'w')
-        for _param in params:
-            fparam.write( "%s\n" % (_param) )
-        fparam.close()
-
+        args['PARAMETERS_NAME'] = param_file
+        with open(param_file, 'w') as fparam:
+            for _param in params:
+                fparam.write("%s\n" % (_param))
 
     # ==========================================================================
     # WRITE DOWN "default.conv" for sextractor if necessary..
     #
-    if not args.has_key('filter_name') or args['filter_name'] == 'default.conv':
+    if args.get('FILTER_NAME', 'default.conv') == 'default.conv':
         conv_file = temp_dir+'default.conv'
-        args.update( {'filter_name' : conv_file} )
-        fp = open(conv_file,'w')
-        fp.write("CONV NORM\n")
-        fp.write("# 3x3 ``all-ground'' convolution mask with FWHM = 2 pixels.\n")
-        fp.write("1 2 1\n")
-        fp.write("2 4 2\n")
-        fp.write("1 2 1\n")
-        fp.close()
+        args['FILTER_NAME'] = conv_file
+        with open(conv_file, 'w') as fp:
+            fp.write("CONV NORM\n")
+            fp.write("# 3x3 ``all-ground'' convolution mask with FWHM = 2 pixels.\n")
+            fp.write("1 2 1\n")
+            fp.write("2 4 2\n")
+            fp.write("1 2 1\n")
     # ==========================================================================
 
+    cargs = {key.upper(): value for key, value in presets(preset).items()}
+    cargs.update(args)
 
-    cargs = presets(preset)
-    cargs.update( args )
-
-    cmd_line = ''
+    command = [executable(), fits_image]
     for key in cargs:
-        cmd_line = cmd_line + ' -' + string.upper(key) + ' ' + re.sub( "\s+","",str(cargs[key]))
+        command += ['-' + key, re.sub("\\s+", "", str(cargs[key]))]
 
-
-    dev = quiet and '&>/dev/null' or ''
-
-    ex = 'sex %s %s %s' % (fits_image, cmd_line, dev)
-
-    status = os.system(ex)
+    output = subprocess.DEVNULL if quiet else None
+    status = subprocess.run(command, stdout=output, stderr=output).returncode
     if status != 0:
         logging.error("Error: Sextractor raised and error code '%s' during the run.",status)
         return False
@@ -398,7 +401,7 @@ def run_segobj(filename, params=[], args={}, preset='', temp_dir='', quiet=False
     
     # Now we set some Sextractor arguments for this script purposes..
     #
-    _rootname = string.split( string.replace( fits_image,".fits","" ), sep="/" )[-1]
+    _rootname = fits_image.replace(".fits", "").split(sep="/")[-1]
     objimgname = _rootname+'_obj.fits'
     segimgname = _rootname+'_seg.fits'
     catfilename = _rootname+'_cat.fit'
@@ -406,12 +409,15 @@ def run_segobj(filename, params=[], args={}, preset='', temp_dir='', quiet=False
     # Update given parameters, for output; we need at least 'NUMBER'..
     #
     if not ('NUMBER' in params):
-        params.append('NUMBER')
+        params = list(params) + ['NUMBER']
         
     # And update given arguments (via 'args.dic') with necessary parameters..
     #
-    cargs={'checkimage_type' : 'OBJECTS,SEGMENTATION', 'checkimage_name' : objimgname+','+segimgname, 'catalog_type' : 'FITS_1.0', 'catalog_name' : catfilename}
-    cargs.update(args)
+    # Os valores fixos deste modo prevalecem sobre os de 'args', como descrito acima.
+    cargs = {key.upper(): value for key, value in args.items()}
+    cargs.update({'CHECKIMAGE_TYPE': 'OBJECTS,SEGMENTATION',
+                  'CHECKIMAGE_NAME': objimgname+','+segimgname,
+                  'CATALOG_TYPE': 'FITS_1.0', 'CATALOG_NAME': catfilename})
 
     # Run sextractor module; output catalogues to "catalog" files..
     #
@@ -463,7 +469,7 @@ def flags_counter(hdu_cat,_id):
     flag=catalogs_data[i]['FLAGS']
     flag=bin(flag)
     flag=str(flag)
-    flag=string.replace(flag,"0b","")
+    flag=flag.replace("0b", "")
     flags_list=[0,0,0,0,0,0,0,0,0]
     for j in range(0,len(flag)):
             if int(flag)==0:
@@ -480,11 +486,11 @@ def read_config(SE_configfile):
     
     def valid_line(w):
         return ( not (bool(re.search("^$",w))  or  bool(re.search("^#",w))) )
-    lines = filter( valid_line, [ rs("#.*","",rs("\s+"," ",rs("^\s*","",w.rstrip("\n")))) for w in open(SE_configfile).readlines() ])
+    lines = list(filter( valid_line, [ rs("#.*","",rs("\\s+"," ",rs("^\\s*","",w.rstrip("\n")))) for w in open(SE_configfile).readlines() ]))
     
     config={}
     for each_line in lines:
-        _line = string.split(each_line,sep=" ")
-        config[_line[0]] = string.join(_line[1:],sep="")
+        _line = each_line.split(sep=" ")
+        config[_line[0]] = "".join(_line[1:])
     
     return config

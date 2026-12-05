@@ -3,9 +3,9 @@
 # ==================================
 import numpy as np
 
-import functions as fc
+from . import functions as fc
 
-import constants as cs
+from . import constants as cs
 
 #change the matplotlib display to allow to run in a terminal with no X window
 #FIXME - not tested yet
@@ -126,11 +126,11 @@ def plot_contours(x_vec, y_vec, z_vec, linestyles = '-', plt_labels = False, \
     x0_dim = len( ( y_vec == min(y_vec) ).nonzero()[0] )
     x1_dim = len( ( x_vec == min(x_vec) ).nonzero()[0] )
 
-    print "plot_contours: Axis 1 points = ", x0_dim
-    print "plot_contours: Axis 1 min and max = ", min(x_vec), " ", max(x_vec)
+    print("plot_contours: Axis 1 points = ", x0_dim)
+    print("plot_contours: Axis 1 min and max = ", min(x_vec), " ", max(x_vec))
 
-    print "plot_contours: Axis 2 points = ", x1_dim
-    print "plot_contours: Axis min and max = ", min(y_vec), " ", max(y_vec)
+    print("plot_contours: Axis 2 points = ", x1_dim)
+    print("plot_contours: Axis min and max = ", min(y_vec), " ", max(y_vec))
 
     x0_vec = np.linspace(min(x_vec), max(x_vec), x0_dim)
     x1_vec = np.linspace(min(y_vec), max(y_vec), x1_dim)

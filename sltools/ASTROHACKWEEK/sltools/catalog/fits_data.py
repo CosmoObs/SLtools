@@ -41,7 +41,7 @@ def sort_by_column(tbhdu,fieldname):
 
 
     cols = [];
-    for i in xrange(len(coldefs.names)):
+    for i in range(len(coldefs.names)):
         cols.append( pyfits.Column(name=coldefs[i].name, format=coldefs[i].format, array=sorted_data[i]) );
     coldefs = fits.ColDefs(cols);
 
@@ -216,7 +216,7 @@ def sample_entries(tbhdu, **kwargs):
     """
 
     indices = []
-    for _key in kwargs.keys():
+    for _key in list(kwargs.keys()):
 
         try:
             _min,_max = kwargs[_key];
@@ -273,7 +273,7 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     args = fieldnames;
 
     if not len(args):
-        args = dic.keys();
+        args = list(dic.keys());
 
     # Function verify datatypes for convertion
     #
@@ -334,7 +334,7 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     newtable = _tbhdu_from_columns(pyfits.ColDefs(c));
     newtable.name = tbname;
 
-    for _k in to_header.keys():
+    for _k in list(to_header.keys()):
         newtable.header.update('hierarch'+str(_k), to_header[_k], 'Entry automatically added(not a list)');
 
     return newtable;
@@ -363,7 +363,7 @@ def dict_from_tbHDU(tbhdu, *fieldnames):
         try:
             dic[arg] = tbhdu.data.field(arg);
         except KeyError:
-            print "Variable %s does not exist in this catalog." % arg
+            print("Variable %s does not exist in this catalog." % arg)
 
     return dic;
 
@@ -395,6 +395,6 @@ def get_fits_data(hdulist, *args):
         try:
             dic[arg] = tbdata.field(arg);
         except KeyError:
-            print "Variable %s does not exist in this catalog." % arg
+            print("Variable %s does not exist in this catalog." % arg)
 
     return (dic);

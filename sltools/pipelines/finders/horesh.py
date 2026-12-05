@@ -3,7 +3,7 @@ import sys
 import os
 
 import astropy.io.fits as pyfits;
-import pywcs;
+import astropy.wcs as pywcs;
 import numpy;
 
 import logging;
@@ -166,7 +166,7 @@ if __name__ == '__main__':
             cat.shape = (len(cat),1);
         dcat = {'ID':cat[0], 'X':cat[1], 'Y':cat[2], 'STmag':cat[3], 'Length':cat[4], 'Width':cat[5], 'L/W':cat[6], 'Area':cat[7]};
         tbhdu = fits_data.dict_to_tbHDU(dcat,tbname="Horesh_arcsfound");
-        tbhdu.writeto(finalfit,clobber=True);
+        tbhdu.writeto(finalfit,overwrite=True);
 #        os.system('rm -f %s' % (finalcat));
 
     sys.exit(0);

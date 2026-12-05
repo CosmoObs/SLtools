@@ -1,7 +1,7 @@
 
 import astropy.io.fits as pyfits
 
-import sltools.pipelines.table_matching as p
+import sltools.catalog.table_matching as p
 from sltools.coordinate.wcs_conversion import radec2xy_GBC
 import numpy as np
 
@@ -105,10 +105,10 @@ for line in file_sex:
 file_out_name = cluster_id + '_final_spec_valued.cat'
 file_out = open(file_out_name, 'w')
 for i in range(len(file_all)):
-    print >> file_out, file_all[i]
+    print(file_all[i], file=file_out)
     if file_all[i].split()[0] == '#' and file_all[i+1].split()[0] != '#':
-        print >> file_out,'#  20 dr8_phot_z       spectrocopic redshift from DR8                  [redshift]'
-        print >> file_out,'#  21 dr8_phot_z_err   spectrocopic redshift error from DR8            [redshift]'
+        print('#  20 dr8_phot_z       spectrocopic redshift from DR8                  [redshift]', file=file_out)
+        print('#  21 dr8_phot_z_err   spectrocopic redshift error from DR8            [redshift]', file=file_out)
 
 
 

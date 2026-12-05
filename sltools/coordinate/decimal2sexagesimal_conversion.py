@@ -142,20 +142,20 @@ if __name__ == "__main__" :
 
 
 	if ( opts=={} ):
-		print""
+		print("")
 		parser.print_help()
-		print ""
+		print("")
 		sys.exit(1)
 	if (ra == None or dec == None ):
-		print ""
+		print("")
 		parser.print_help()
-		print ""
+		print("")
 		sys.exit(1)
 
 	# Look if the input is in sexagesimal fomat (xx:xx:xx)
 	if ":" in ra and dec:
-		ra = string.split(ra,sep=":")
-		dec = string.split(dec,sep=":")
+		ra = ra.split(sep=":")
+		dec = dec.split(sep=":")
 		convert_sexag2deg(ra,dec)
 	else:
 		

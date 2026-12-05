@@ -14,11 +14,11 @@ files=os.listdir(my_path)
 # --- combinations for individual and low and high z files
 
 zcatalogs = []
-for i in xrange(len(files)):
+for i in range(len(files)):
     if '.cat' in files[i]:
             zcatalogs.append(files[i])
 
-for i in xrange(len(zcatalogs)):
+for i in range(len(zcatalogs)):
     os.system('python HistPhotoz.py '+zcatalogs[i])    #+my_path+'/'+zcatalogs[i])
 
 '''

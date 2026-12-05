@@ -32,18 +32,18 @@ def s82_operations(catalog_path, image_directory, image_path):
 
     if len(data_filtred) != 0:
         reg_out_name = image_path[len(image_directory):] + '_dr8_phot.reg'
-        print reg_out_name
+        print(reg_out_name)
         reg_out = open(reg_out_name,'w')
 
-        print >> reg_out, '# Region file format: DS9 version 4.1'
-        print >> reg_out, '# Filename:', image_path[len(image_directory):]
-        print >> reg_out, '#file made by G. B. Caminha (gbcaminha@gmail.com) to identify the SDSS-DR8 positions in images'
-        print >> reg_out, 'global color=red dashlist=8 3 width=1 font="helvetica 10 normal roman" select=1 highlite=1 dash=0 fixed=0 edit=1 move=1 delete=1 include=1 source=1'
-        print >> reg_out, 'fk5'
+        print('# Region file format: DS9 version 4.1', file=reg_out)
+        print('# Filename:', image_path[len(image_directory):], file=reg_out)
+        print('#file made by G. B. Caminha (gbcaminha@gmail.com) to identify the SDSS-DR8 positions in images', file=reg_out)
+        print('global color=red dashlist=8 3 width=1 font="helvetica 10 normal roman" select=1 highlite=1 dash=0 fixed=0 edit=1 move=1 delete=1 include=1 source=1', file=reg_out)
+        print('fk5', file=reg_out)
 
         for i in range(len(data_filtred)):
             out_str = "circle(" + str(data_filtred.field('RA')[i]) + "," + str(data_filtred.field('DEC')[i]) + "," + str(1.5) + "\")"
-            print >> reg_out, out_str
+            print(out_str, file=reg_out)
 
 
 #Main Program

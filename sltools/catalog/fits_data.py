@@ -30,16 +30,16 @@ def sort_by_column(tbhdu,fieldname):
     coldefs = tbhdu.columns
     tbdata = tbhdu.data
     index = tbdata.names.index(fieldname)
-	
+        
     sorted_data = np.transpose(sorted(tbdata,key=itemgetter(index)))
 
 
     cols = [];
-    for i in xrange(len(coldefs.names)):
+    for i in range(len(coldefs.names)):
         cols.append( pyfits.Column(name=coldefs[i].name, format=coldefs[i].format, array=sorted_data[i]) );
     coldefs = pyfits.ColDefs(cols);
     
-    return pyfits.new_table(coldefs);
+    return pyfits.BinTableHDU.from_columns(coldefs);
     
 
 def merge_tbHDU(tbhdu_A, tbhdu_B):
@@ -65,7 +65,7 @@ def merge_tbHDU(tbhdu_A, tbhdu_B):
     
     new_tb = tbhdu_A.columns + tbhdu_B.columns;
     
-    return pyfits.new_table(new_tb);
+    return pyfits.BinTableHDU.from_columns(new_tb);
 
 # ---
 
@@ -92,7 +92,7 @@ def extend_tbHDU(tbhdu_A, tbhdu_B):
     Nrows_B = tbhdu_B.header['NAXIS2'];
     Nrows = Nrows_A + Nrows_B;
     
-    new_tb = pyfits.new_table(tbhdu_A.columns,nrows=Nrows);
+    new_tb = pyfits.BinTableHDU.from_columns(tbhdu_A.columns,nrows=Nrows);
     
     for name in tbhdu_A.columns.names:
         new_tb.data.field(name)[Nrows_A:] = tbhdu_B.data.field(name);
@@ -119,7 +119,7 @@ def select_columns(tbhdu, *fieldnames):
     
     ---
     """
-	
+        
     coldefs = tbhdu.columns;
     tbdata = tbhdu.data;
     inds = [ tbdata.names.index(id.upper()) for id in fieldnames ];
@@ -128,7 +128,7 @@ def select_columns(tbhdu, *fieldnames):
         cols.append( pyfits.Column(name=coldefs[i].name, format=coldefs[i].format, array=tbdata.field(i)) );
     coldefs = pyfits.ColDefs(cols);
     
-    return pyfits.new_table(coldefs);
+    return pyfits.BinTableHDU.from_columns(coldefs);
 
 # ---
 
@@ -210,7 +210,7 @@ def sample_entries(tbhdu, **kwargs):
     """
 
     indices = []
-    for _key in kwargs.keys():
+    for _key in list(kwargs.keys()):
 
         try:
             _min,_max = kwargs[_key];
@@ -267,7 +267,7 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     args = fieldnames;
     
     if not len(args):
-        args = dic.keys();
+        args = list(dic.keys());
 
     # Function verify datatypes for convertion
     #
@@ -325,10 +325,10 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
             
         c.append(pyfits.Column(name=str(_arg).upper(),format=tipo,array=np.asarray(dic[_arg])));
 
-    newtable = pyfits.new_table(pyfits.ColDefs(c));
+    newtable = pyfits.BinTableHDU.from_columns(pyfits.ColDefs(c));
     newtable.name = tbname;
     
-    for _k in to_header.keys():
+    for _k in list(to_header.keys()):
         newtable.header.update('hierarch'+str(_k), to_header[_k], 'Entry automatically added(not a list)');
 
     return newtable;
@@ -357,7 +357,7 @@ def dict_from_tbHDU(tbhdu, *fieldnames):
         try:
             dic[arg] = tbhdu.data.field(arg); 
         except KeyError:
-            print "Variable %s does not exist in this catalog." % arg
+            print("Variable %s does not exist in this catalog." % arg)
     
     return dic; 
 
@@ -389,6 +389,6 @@ def get_fits_data(hdulist, *args):
         try:
             dic[arg] = tbdata.field(arg); 
         except KeyError:
-            print "Variable %s does not exist in this catalog." % arg
+            print("Variable %s does not exist in this catalog." % arg)
     
     return (dic); 

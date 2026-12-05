@@ -8,7 +8,7 @@
 # Bruno Moraes - bruno.a.l.moraes@gmail.com - 01/Nov/2011 - Update:19/Feb/2014
 # ============================================================================
 
-from __future__ import division
+
 import numpy as np
 import sys
 from scipy.optimize import curve_fit
@@ -160,17 +160,17 @@ def get_mag_limit_counts(mag_data, binsize, minf=None, msup=None,
     try:
         fitlimits = (float(minf), float(msup))
     except (ValueError, TypeError) as err:
-        print sys.stderr, err
-        print ""
-        print sys.stderr, "minf and msup must each be a single float or int."
+        print(sys.stderr, err)
+        print("")
+        print(sys.stderr, "minf and msup must each be a single float or int.")
         sys.exit(1)
 
     if fitlimits[1] <= fitlimits[0]:
-        print sys.stderr, "msup must be larger than minf. Exiting..."
+        print(sys.stderr, "msup must be larger than minf. Exiting...")
         sys.exit(1)
 
     if not (0.0 < comp_limit < 1.0):
-        print sys.stderr, "comp_limit must be a float between 0 and 1."
+        print(sys.stderr, "comp_limit must be a float between 0 and 1.")
         sys.exit(1)
         
 

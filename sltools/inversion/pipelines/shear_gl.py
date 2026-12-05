@@ -8,7 +8,7 @@ import numpy as np
 
 import astropy.io.fits as pyfits
 
-import Image
+from PIL import Image
 
 def generate_fits_image(xy_matrx, file_name = 'out.fits'):
     """
@@ -29,7 +29,7 @@ def generate_fits_image(xy_matrx, file_name = 'out.fits'):
 
 
 
-    hdu.writeto(file_name, clobber=True)
+    hdu.writeto(file_name, overwrite=True)
 
 def creat_sehar_map():
     pot_der_path = 'pot_gl.txt'
@@ -43,9 +43,9 @@ def creat_sehar_map():
     kappa = 0.5*(pot_xx + pot_yy)
     gamma = np.sqrt (param1 + pot_xy_2)#/(1.0-kappa)
     pixn = 201*100
-    print pos_x[pixn], pos_y[pixn]
-    print pot_xx[pixn], pot_yy[pixn], pot_xy[pixn]
-    print kappa[pixn], gamma[pixn]
+    print(pos_x[pixn], pos_y[pixn])
+    print(pot_xx[pixn], pot_yy[pixn], pot_xy[pixn])
+    print(kappa[pixn], gamma[pixn])
 
 
 
@@ -96,8 +96,8 @@ def compute_diff(image1, image2, file_name):
 
     generate_fits_image(diff, file_name)
 
-    print data1[0][0], data2[0][0], data1[0][0]/data2[0][0]
-    print data1[0][0], data2[0][0]* data1[0][0]/data2[0][0]
+    print(data1[0][0], data2[0][0], data1[0][0]/data2[0][0])
+    print(data1[0][0], data2[0][0]* data1[0][0]/data2[0][0])
     
 if __name__ == '__main__':
     creat_sehar_map()

@@ -18,7 +18,7 @@ from sltools.io.rundir import Rundir
 def dict_read(file):
     d = {}
     for line in file:
-        m = re.match('^(\w+)\s+([^#\n]+)', line)
+        m = re.match('^(\\w+)\\s+([^#\n]+)', line)
         if not m: continue
 
         d.update({m.group(1) : m.group(2).rstrip()})
@@ -57,7 +57,7 @@ def parse_overrides(args):
         if arg[0] == '-':
             key = args[i][1:]
             value = args[i+1]
-            print key, value
+            print(key, value)
             overrides[key] = value
             i = i + 1
         else:
@@ -88,7 +88,7 @@ def setup(config_path, params_path, images, cmdline_config,
         newpath = rd.link(image)
         newimages.append(newpath)
 
-    if config['FILTER'] == 'Y':
+    if config.get('FILTER', 'N') == 'Y':
         rd.copy(config['FILTER_NAME'])
 
     psf = psf and rd.copy(psf)
@@ -129,7 +129,7 @@ if args.list_presets:
     inst = ''
     for i in sextractor.instrument_presets:
         inst = '%s%s ' % (inst, i)
-    print 'Available instruments: %s' % inst
+    print('Available instruments: %s' % inst)
     sys.exit(0)
 
 infiles, overrides = parse_overrides(args.files)
@@ -142,7 +142,7 @@ else:
     run = sextractor.run
 
 nproc = args.nproc or len(infiles)
-nblock = len(infiles) / nproc
+nblock = len(infiles) // nproc
 if (len(infiles) % nproc) > 0:
     nblock = nblock + 1
 
@@ -167,4 +167,4 @@ for i in range(0, nblock):
     for p in procs:
         p.join()
 
-print 'Output directory: ' + rundir
+print('Output directory: ' + rundir)

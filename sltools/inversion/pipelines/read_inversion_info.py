@@ -6,16 +6,13 @@
 Package to test the function read_inversion_info
 """
 
-import lenstool as lt
-
+from sltools.inversion import lenstool as lt
 import numpy as np
 
-import functions as fc
+from sltools.inversion import functions as fc
+from . import parser as ps
 
-import parser as ps
-
-import composite_model as cm
-
+from sltools.inversion import composite_model as cm
 import os
 
 import matplotlib.pyplot as plt
@@ -58,11 +55,11 @@ def main_test_read_inversion_info():
     #check if the number of files is consistent
 
     if len(listing) % number_files_single_inversion:
-        print 'error: Number of files for a single inverson is !=', \
-               number_files_single_inversion
+        print('error: Number of files for a single inverson is !=', \
+               number_files_single_inversion)
         return 0
 
-    listing = listing.reshape( len(listing)/number_files_single_inversion, \
+    listing = listing.reshape( len(listing)//number_files_single_inversion, \
                                number_files_single_inversion )
 
 
@@ -109,7 +106,7 @@ def main_test_read_inversion_info():
         forme_vec.append(tmp['forme'])
 
         radius = cm.SisComp(i["file_best_fit"], args.source_real_z).sis_par[0]
-        print "-system:", i["file_best_fit"][22:], "---------------------------"
+        print("-system:", i["file_best_fit"][22:], "---------------------------")
         if bool_sigma_eff:
             lens_in = cm.SisComp(i["file_generate_arcs"], args.source_real_z)
             sigmav_eff_tmp = \
@@ -140,10 +137,10 @@ def main_test_read_inversion_info():
         args.position_error = False
 
     str_out = r'$\rm Substrucure : ' + str(args.substructure) + \
-              ',\;Im Pos Err : ' + str(args.position_error) + \
-              ',\;Lens Pos Err : ' + str(args.lens_position_error) + '$'
+              ',\\;Im Pos Err : ' + str(args.position_error) + \
+              ',\\;Lens Pos Err : ' + str(args.lens_position_error) + '$'
     plt.figtext( x = 0.005, y = 0.98, s = str_out)
-    str_out = r'$\rm forme:' + forme_vec[0] + ',\; n\_systems = %i' % \
+    str_out = r'$\rm forme:' + forme_vec[0] + ',\\; n\\_systems = %i' % \
               (len(forme_vec)) + '$'
     plt.figtext( x = 0.005, y = 0.95, s = str_out)
 
@@ -158,7 +155,7 @@ def main_test_read_inversion_info():
         std_tmp = '%.2f' % np.std(dic_best_fit[i])
         #mean_tmp = str(np.mean(dic_best_fit[i]))
         #std_tmp =  str(np.std(dic_best_fit[i]))
-        plt.title( r'\Tex $' + mean_tmp + '\pm' + std_tmp + '$')
+        plt.title( r'\Tex $' + mean_tmp + '\\pm' + std_tmp + '$')
 
     #plotting xi2 scatter
     plt.subplot(subplot_lines, len(opt_parameters), subplot_num)
@@ -178,7 +175,7 @@ def main_test_read_inversion_info():
         for i in opt_parameters:
             plt.subplot(subplot_lines, len(opt_parameters), subplot_num)
             plt.plot(dic_best_fit[i], rmsi_vec, '.')
-            plt.xlabel(r'\Tex $\rm ' + re.sub('_', '\_', i) + '$')
+            plt.xlabel(r'\Tex $\rm ' + re.sub('_', '\\_', i) + '$')
             plt.axvline( dic_imput_vec[i][0], color = 'red', linewidth = 1.5 )
             subplot_num = subplot_num + 1
     else:
@@ -188,14 +185,14 @@ def main_test_read_inversion_info():
         for i in opt_parameters:
             plt.subplot(subplot_lines, len(opt_parameters), subplot_num)
             plt.plot(dic_best_fit[i], rmss_vec, '.')
-            plt.xlabel(r'\Tex $\rm ' + re.sub('_', '\_', i) + '$')
+            plt.xlabel(r'\Tex $\rm ' + re.sub('_', '\\_', i) + '$')
             plt.axvline( dic_imput_vec[i][0], color = 'red', linewidth = 1.5 )
             subplot_num = subplot_num + 1
 
     filename = args.directory[:len(args.directory)-1] + '.pdf'
     plt.savefig(filename)
     plt.show()
-    print 'File saved :', filename
+    print('File saved :', filename)
 
 if __name__ == '__main__':
     main_test_read_inversion_info()

@@ -7,7 +7,7 @@ Package to compute NFW model quantities
 
 import math
 
-import constants as cn
+from . import constants as cn
 
 from scipy import integrate
 from scipy.optimize import brentq
@@ -19,15 +19,15 @@ class EllipticalLensIntegrals(object):
     #FIXME - impruve documentation
 
     def __init__(self, lensmodel_object):
-        print 'EllipticalLensIntegrals: Initializing EllipticalLensIntegrals'
+        print('EllipticalLensIntegrals: Initializing EllipticalLensIntegrals')
         if not ('kappa' in dir(lensmodel_object)):
-            print 'EllipticalLensIntegrals: ERROR kappa does not existis in', \
-                   lensmodel_object.__name__
+            print('EllipticalLensIntegrals: ERROR kappa does not existis in', \
+                   lensmodel_object.__name__)
         if not ('kappa_prima' in dir(lensmodel_object)):
-            print 'EllipticalLensIntegrals: ERROR kappa_prima does not ' \
-                  'existis in', lensmodel_object.__name__
-        print 'EllipticalLensIntegrals: considering lens model:', \
-               lensmodel_object.LensModel
+            print('EllipticalLensIntegrals: ERROR kappa_prima does not ' \
+                  'existis in', lensmodel_object.__name__)
+        print('EllipticalLensIntegrals: considering lens model:', \
+               lensmodel_object.LensModel)
         self.kappa_prima = lensmodel_object.kappa_prima
         self.kappa = lensmodel_object.kappa
 ################################################################################
@@ -59,7 +59,7 @@ class EllipticalLensIntegrals(object):
          - x_2      float: cartesian x2 coordinate (y)
          - a_subs       float: parameter to rescale the x1 coordinate
          - b_subs       float: parameter to rescale the x2 coordinate
-         - kappa_s float: \kappa_s NFW parameter
+         - kappa_s float: \\kappa_s NFW parameter
          - n       float: integral index
         Output:
          - argument
@@ -81,7 +81,7 @@ class EllipticalLensIntegrals(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - n_index float : integral index
         Output:
          - argument
@@ -105,7 +105,7 @@ class EllipticalLensIntegrals(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - n_index       float : integral index
         Output:
          - integral J_n see eq 2.29 of GBC MSc Thesis
@@ -124,7 +124,7 @@ class EllipticalLensIntegrals(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - n_index float : integral index
         Output:
          - integral K_n see eq 2.30 of GBC MSc Thesis
@@ -140,7 +140,7 @@ class LensPotDrivatives(object):
     """
     #FIXME - impruve documentation
     def __init__(self, lensmodel_object):
-        print 'LensPotDrivatives: Initializing LensPotDrivatives'
+        print('LensPotDrivatives: Initializing LensPotDrivatives')
         self.ell_int_obj = EllipticalLensIntegrals(lensmodel_object)
         self.j_func = self.ell_int_obj.j_func
         self.k_func = self.ell_int_obj.k_func
@@ -154,7 +154,7 @@ class LensPotDrivatives(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d(pot)/dx
         """
@@ -170,7 +170,7 @@ class LensPotDrivatives(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d(pot)/dy
         """
@@ -186,7 +186,7 @@ class LensPotDrivatives(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d^2(pot)/dx^2
         """
@@ -205,7 +205,7 @@ class LensPotDrivatives(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d^2(pot)/dy^2
         """
@@ -224,7 +224,7 @@ class LensPotDrivatives(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - d^2(pot)/dxdy
         """
@@ -252,7 +252,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - kappa_radial(math.sqrt((x_1/a_subs)**2 + (x_2/b_subs)**2))
         """
@@ -269,7 +269,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 0.5*(pot_xx + pot_yy)
         """
@@ -286,7 +286,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 0.5*(pot_xx - pot_yy)
         """
@@ -302,7 +302,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - pot_xy
         """
@@ -317,7 +317,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - sqrt(gamma1**2.0 + gamma2**2.0)
         """
@@ -334,7 +334,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 1/( (1 - kappa)**2 - gamma**2 )
         """
@@ -352,7 +352,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 1/( 1 - kappa - gamma )
         """
@@ -371,7 +371,7 @@ class KappaGammaEll(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - ( 1 - kappa - gamma )
         """
@@ -391,7 +391,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 1/( 1 - kappa + gamma )
         """
@@ -410,7 +410,7 @@ class KappaGammaEll(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - ( 1 - kappa + gamma )
         """
@@ -432,7 +432,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - mag_tot, mag_tan, mag_rad
         """
@@ -456,7 +456,7 @@ class KappaGammaEll(object):
          - x_2     float : cartesian x2 coordinate (y)
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 1/mag_tot, 1/mag_tan, 1/mag_rad
         """
@@ -486,7 +486,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - r_tangential_critical_curve
         """
@@ -504,7 +504,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - r_radial_critical_curve
         """
@@ -523,7 +523,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - magnification_radial / magnification_tangential
         """
@@ -542,7 +542,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - raz     float : tangential over radial magnification
         Output:
          - magnification_radial / magnification_tangential
@@ -560,7 +560,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - raz     float : tangential over radial magnification
         Output:
          - r_tangential_cc, r_radial_cc, r_constdist_minus, r_constdist_plus 
@@ -585,7 +585,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
         Output:
          - 1/total_magnifications * radial
         """
@@ -603,7 +603,7 @@ class LensComputation(object):
          - theta   float : polar coordinate
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - raz     float : tangential over radial magnification
         Output:
          - integrate(arg_sigma_rad)
@@ -622,7 +622,7 @@ class LensComputation(object):
         Input:
          - a_subs  float : parameter to rescale the x1 coordinate
          - b_subs  float : parameter to rescale the x2 coordinate
-         - kappa_s float : \kappa_s NFW parameter
+         - kappa_s float : \\kappa_s NFW parameter
          - raz     float : tangential over radial magnification
         Output:
          - deformation cross-sections, see eq 2.31 of GBC MSc Thesis
