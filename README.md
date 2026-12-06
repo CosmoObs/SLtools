@@ -18,16 +18,20 @@ O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy e instala `sltools` e
 
 | Funcionalidade | O que faz | Onde |
 | --- | --- | --- |
-| Máscara FITS | Substitui por um valor os pixels selecionados por uma imagem-máscara | `bin/mask.py` |
-| Recortes | Recorta uma imagem FITS em torno de um centro em pixels ou em graus e ajusta o WCS do recorte | `bin/imcp.py`, `sltools.image.imcp.cutout` |
+| Máscara FITS | Substitui por um valor os pixels selecionados por uma imagem-máscara | `mask` |
+| Recortes | Recorta uma imagem FITS em torno de um centro em pixels ou em graus e ajusta o WCS do recorte | `imcp`, `sltools.image.imcp.cutout` |
 | Conversão pixel ↔ céu | Converte entre pixels FITS e (RA, Dec) usando o WCS do cabeçalho | `sltools.coordinate.wcs_conversion` |
-| SExtractor | Roda o SExtractor em uma ou várias imagens; gera segmentação e imagem de objetos | `bin/sextractor.py` |
-| Selos por objeto | Extrai o selo de um objeto a partir da segmentação do SExtractor | `bin/segobj2pstamp.py` |
-| PSFEx | Modela a PSF de uma imagem a partir de um catálogo do SExtractor | `bin/psfex.py` |
+| SExtractor | Roda o SExtractor em uma ou várias imagens; gera segmentação e imagem de objetos | `sextractor` |
+| Selos por objeto | Extrai o selo de um objeto a partir da segmentação do SExtractor | `segobj2pstamp` |
+| PSFEx | Modela a PSF de uma imagem a partir de um catálogo do SExtractor | `psfex-run` |
 | Halos NFW | Calcula a concentração c(M, z) e os parâmetros de lente κ_s e x_s | `sltools/lens/` |
-| Rings2Cosmo | Estima parâmetros cosmológicos com lentes fortes e dispersão de velocidades | `sltools/rings2cosmo/` |
 | Busca de arcos | Detectores de arcos de Horesh e Lenzen e geração de selos para inspeção visual | `sltools/pipelines/` |
-| Inversão de lentes | Ajuste de modelos de lente com Lenstool e Gravlens | `sltools/inversion/` |
+
+`mask`, `imcp`, `sextractor`, `segobj2pstamp` e `psfex-run` são comandos instalados pelo `uv sync`. Rode-os com `uv run --locked <comando>`, por exemplo `uv run --locked imcp --help`.
+
+## Aplicações
+
+`aplicacoes/` guarda projetos de pesquisa que usam a biblioteca: Rings2Cosmo (inferência cosmológica com lentes fortes e dispersão de velocidades), inversão de lentes com Lenstool e Gravlens, SOGRAS, CS82 e o método perturbativo para arcos. Cada um está descrito em [Aplicações](https://cosmoobs.github.io/SLtools/aplicacoes/).
 
 Exemplos de uso estão nos [guias](https://cosmoobs.github.io/SLtools/guias/fits-wcs/) e a lista completa de comandos e pacotes em [Ferramentas](https://cosmoobs.github.io/SLtools/ferramentas/).
 

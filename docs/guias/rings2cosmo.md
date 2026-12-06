@@ -1,6 +1,6 @@
 # Rings2Cosmo
 
-`sltools/rings2cosmo/` estima parâmetros cosmológicos e de perfil de massa a partir de lentes fortes com dispersão de velocidades medida. O módulo principal, `rings2cosmo.py`, implementa a verossimilhança e a amostragem com emcee. A variante `radial_beta/` usa anisotropia radial de Mamon e Łokas (2005) e uma extensão em C, `VDmod`.
+`aplicacoes/rings2cosmo/` estima parâmetros cosmológicos e de perfil de massa a partir de lentes fortes com dispersão de velocidades medida. O módulo principal, `rings2cosmo.py`, implementa a verossimilhança e a amostragem com emcee. A variante `radial_beta/` usa anisotropia radial de Mamon e Łokas (2005) e uma extensão em C, `VDmod`.
 
 ## Ambiente
 
@@ -8,10 +8,10 @@ Os notebooks precisam de bibliotecas além das do `pyproject.toml`:
 
 ```bash
 uv pip install scipy pandas matplotlib seaborn emcee corner jupyterlab
-uv run jupyter lab sltools/rings2cosmo
+uv run jupyter lab aplicacoes/rings2cosmo
 ```
 
-Para `radial_beta/`, compile a biblioteca Cuba e a extensão `VDmod` seguindo `sltools/rings2cosmo/radial_beta/README.md`.
+Para `radial_beta/`, compile a biblioteca Cuba e a extensão `VDmod` seguindo `aplicacoes/rings2cosmo/radial_beta/README.md`.
 
 ## Dados
 

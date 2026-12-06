@@ -1,6 +1,6 @@
 # PSFEx
 
-`bin/psfex.py` cria um diretório `psfex-<data>` com um link para o catálogo e uma cópia da configuração e roda PSFEx dentro dele. O modelo de PSF (`.psf`) e o relatório XML ficam nesse diretório.
+O comando `psfex-run` cria um diretório `psfex-<data>` com um link para o catálogo e uma cópia da configuração e roda PSFEx dentro dele. O modelo de PSF (`.psf`) e o relatório XML ficam nesse diretório.
 
 ## Requisitos
 
@@ -29,7 +29,7 @@ source-extractor imagem.fits -c /dev/null -CATALOG_TYPE FITS_LDAC \
     -PHOT_APERTURES 10 -SATUR_LEVEL 50000
 
 psfex -dd > default.psfex
-uv run --locked python bin/psfex.py imagem.cat -c default.psfex -nproc 4
+uv run --locked psfex-run imagem.cat -c default.psfex -nproc 4
 ```
 
 `-nproc` é repassado como `-NTHREADS`. Se PSFEx falhar, o comando termina com o mesmo código de saída e informa o diretório de execução.
@@ -38,4 +38,4 @@ Se o PSFEx do seu sistema foi compilado sem PLplot, desative os gráficos de dia
 
 ## Verificação
 
-O teste `tests/test_psfex.py` gera 150 estrelas gaussianas com FWHM de 3,0 px, extrai o catálogo com SExtractor e roda `bin/psfex.py`. Com SExtractor 2.29.0 e PSFEx 3.24.2, o modelo aceitou 116 de 116 estrelas e mediu FWHM de 3,04 px.
+O teste `tests/test_psfex.py` gera 150 estrelas gaussianas com FWHM de 3,0 px, extrai o catálogo com SExtractor e roda `psfex-run`. Com SExtractor 2.29.0 e PSFEx 3.24.2, o modelo aceitou 116 de 116 estrelas e mediu FWHM de 3,04 px.

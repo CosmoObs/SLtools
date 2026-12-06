@@ -11,6 +11,7 @@ nav = [
   { "Início" = "index.md" },
   { "Instalação" = "instalacao.md" },
   { "Ferramentas" = "ferramentas.md" },
+  { "Aplicações" = "aplicacoes.md" },
   { "Guias" = [
     "guias/fits-wcs.md",
     "guias/psfex.md",

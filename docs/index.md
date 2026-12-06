@@ -23,4 +23,5 @@ O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy nas versões do `uv.l
 | Modelar a PSF de uma imagem | [PSFEx](guias/psfex.md) |
 | Calcular concentração e parâmetros de lente NFW | [Modelos NFW](guias/nfw.md) |
 | Rodar os notebooks de inferência cosmológica | [Rings2Cosmo](guias/rings2cosmo.md) |
+| Conhecer os projetos de pesquisa em `aplicacoes/` | [Aplicações](aplicacoes.md) |
 | Escrever ou publicar esta documentação | [Como documentar](documentacao.md) |
