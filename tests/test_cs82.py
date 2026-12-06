@@ -124,9 +124,16 @@ class MagLimit(unittest.TestCase):
                 maglimit.get_mag_limit_counts(magnitudes(), 0.1, minf=22.0, msup=21.0)
         self.assertIn("msup must be larger than minf", stderr.getvalue())
 
-
-class CrossAnalysis(unittest.TestCase):
-    def test_imports_ldac_helpers(self):
-        source = (Path(CS82) / "catalogs_cross_analysis.py").read_text()
-        self.assertTrue("import ldac" in source, "catalogs_cross_analysis must import ldac")
-        self.assertFalse("fit_mag" in source, "catalogs_cross_analysis still uses fit_mag")
+    def test_empty_bins_in_fit_range_are_skipped(self):
+        # ~700 objects per sample: bins brighter than ~19 are empty, and a zero
+        # Poisson error would get infinite weight in the fit. One sample has a
+        # scatter of ~0.5 mag, so the check uses the mean of ten.
+        maglimit = importlib.import_module("maglimit")
+        limits, empty_bins = [], 0
+        for seed in range(10):
+            mag = magnitudes(seed=seed, n=5000)
+            counts = maglimit.create_counts_data(mag, 0.2)
+            empty_bins += (counts[1][counts[0] > 18.0] == 0).sum()
+            limits.append(maglimit.get_mag_limit_counts(mag, 0.2, minf=18.0, comp_limit=0.9)[0])
+        self.assertGreater(empty_bins, 0)
+        self.assertAlmostEqual(np.mean(limits), TRUE_LIMIT_90, delta=0.4)

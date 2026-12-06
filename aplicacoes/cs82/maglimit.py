@@ -75,7 +75,10 @@ def _fit_counts_data(counts_data, fitlimits, initparams=(1, 0.3)):
     minf = fitlimits[0]
     msup = fitlimits[1]
 
-    mask = (counts_data[0] > minf) & (counts_data[0] < msup)
+    # Empty bins are left out: their Poisson error is zero, which would give
+    # them infinite weight in the fit.
+
+    mask = (counts_data[0] > minf) & (counts_data[0] < msup) & (counts_data[1] > 0)
     counts_data = counts_data[:, mask]
 
     # Perform fit
