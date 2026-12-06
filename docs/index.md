@@ -1,6 +1,6 @@
 # SLtools
 
-SLtools reúne rotinas de pesquisa em lentes gravitacionais fortes: coordenadas e imagens FITS, catálogos, detecção de arcos, modelos de lentes NFW e inferência cosmológica com o Rings2Cosmo.
+SLtools reúne rotinas de pesquisa em lentes gravitacionais fortes: coordenadas e imagens FITS, catálogos, detecção de arcos e modelos de lentes NFW. Projetos de pesquisa que usam a biblioteca, como o Rings2Cosmo, estão em [Aplicações](aplicacoes.md).
 
 O código foi escrito ao longo de muitos anos e por vários grupos. Algumas partes foram modernizadas e têm testes. Outras são pipelines históricos que compilam em Python 3, mas nunca foram validados com dados de referência. A página [Ferramentas](ferramentas.md) mostra o estado de cada uma.
 

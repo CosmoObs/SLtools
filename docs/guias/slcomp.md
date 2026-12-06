@@ -106,13 +106,13 @@ segobj2pstamp -o lente.fits "$SE/recorte_obj.fits" "$SE/recorte_seg.fits" 1
 mask recorte.fits vizinhos.fits 0 > recorte_limpo.fits
 ```
 
-O selo contém só os pixels da lente, na caixa que a envolve. Os pixels do arco que caem nessa caixa ficam zerados, porque pertencem a outros objetos.
+O selo contém só os pixels da lente, na caixa que a envolve. Os pixels do arco que caem nessa caixa ficam zerados, porque pertencem a outros objetos. A caixa tem 59 × 44 pixels, mais que a lente, porque o SExtractor atribuiu ao objeto 1 dois grupos de 5 pixels separados dela, a cerca de 30 pixels; por isso a lente aparece num canto do selo.
 
 ![Recorte, segmentação, selo da lente e recorte sem os vizinhos](../assets/horseshoe/recorte.png)
 
 ## 6. Modelar a PSF
 
-O PSFEx precisa de estrelas, então usa o campo de 4′ inteiro. O SExtractor gera o catálogo `FITS_LDAC` com os recortes `VIGNET` das fontes, e `psfex-run` roda o PSFEx num diretório próprio, como no guia [PSFEx](psfex.md):
+O PSFEx precisa de estrelas, então usa o campo de 4′ inteiro. O SExtractor gera o catálogo `FITS_LDAC` com os recortes `VIGNET` das fontes, e `psfex-run` roda o PSFEx num diretório próprio, como no guia [PSFEx](psfex.md). Conforme a instalação, o SExtractor se chama `source-extractor` ou `sex`; `executa.sh` usa o que encontrar.
 
 ```bash
 printf 'X_IMAGE\nY_IMAGE\nFLUX_APER(1)\nFLUXERR_APER(1)\nFLUX_RADIUS\nELONGATION\nFLAGS\nSNR_WIN\nVIGNET(25,25)\n' > psf.param
@@ -123,7 +123,7 @@ psfex -dd > default.psfex
 psfex-run horseshoe_r.cat -c default.psfex -nproc 4
 ```
 
-O PSFEx selecionou 15 estrelas no campo, aceitou as 15 e mediu FWHM de 4,50 pixels (1,18″), um valor típico da banda r do Legacy Surveys. O modelo fica em `psfex-<data>/horseshoe_r.psf` e pode ser passado ao `sextractor` com `-psf` para fotometria por ajuste de PSF.
+O PSFEx selecionou 15 estrelas no campo e aceitou as 15. O modelo tem FWHM de 3,78 pixels (0,99″), o valor da coluna `FWHM` na saída do PSFEx e de `FWHM_Mean` em `psfex.xml`. O cabeçalho do modelo traz outro número, `PSF_FWHM = 4.50`: é a estimativa inicial, tirada do `FLUX_RADIUS` das estrelas, e não a largura do modelo ajustado. O modelo fica em `psfex-<data>/horseshoe_r.psf` e pode ser passado ao `sextractor` com `-psf` para fotometria por ajuste de PSF.
 
 ![Modelo de PSF e perfil radial comparado a uma gaussiana com o mesmo FWHM](../assets/horseshoe/psf.png)
 

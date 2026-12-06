@@ -1,6 +1,6 @@
 # SLtools
 
-Rotinas de pesquisa em lentes gravitacionais fortes: imagens e coordenadas FITS, catálogos, detecção de arcos, modelos de lentes NFW e inferência cosmológica com o Rings2Cosmo.
+Rotinas de pesquisa em lentes gravitacionais fortes: imagens e coordenadas FITS, catálogos, detecção de arcos e modelos de lentes NFW. Projetos de pesquisa que usam a biblioteca, como o Rings2Cosmo, ficam em `aplicacoes/`.
 
 📖 **Documentação:** <https://cosmoobs.github.io/SLtools/>
 
@@ -38,7 +38,7 @@ Exemplos de uso estão nos [guias](https://cosmoobs.github.io/SLtools/guias/fits
 ## Testes
 
 ```bash
-uv run --locked python -m unittest discover -s tests -v
+uv run --locked --with scipy --with matplotlib python -m unittest discover -s tests -v
 ```
 
-Os testes que dependem de SExtractor, PSFEx, SWIG ou compiladores são pulados quando essas ferramentas não estão no `PATH`.
+Os testes que dependem de SExtractor, PSFEx, SWIG ou compiladores são pulados quando essas ferramentas não estão no `PATH`; sem `--with scipy --with matplotlib`, também os que usam essas bibliotecas.

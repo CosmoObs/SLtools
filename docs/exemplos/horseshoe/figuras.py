@@ -12,6 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from astropy.io import fits
+from astropy.io.votable import parse
 from astropy.visualization import AsinhStretch, ImageNormalize, make_lupton_rgb
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Rectangle
@@ -46,7 +47,8 @@ fig, ax = plt.subplots(figsize=(5.5, 5.5))
 ax.imshow(rgb, origin="lower")
 xmin = fits.getheader(work / "recorte.fits")["XMIN"]
 ymin = fits.getheader(work / "recorte.fits")["YMIN"]
-ax.add_patch(Rectangle((xmin - 0.5, ymin - 0.5), 229, 229, fill=False, ec="w", lw=1))
+# XMIN e YMIN são pixels FITS (origem 1); no imshow, o pixel de índice i vai de i - 0,5 a i + 0,5.
+ax.add_patch(Rectangle((xmin - 1.5, ymin - 1.5), 229, 229, fill=False, ec="w", lw=1))
 ax.text(xmin + 4, ymin + 233, "recorte de 1'", color="w", fontsize=9)
 clean(ax, "Cosmic Horseshoe, DESI Legacy DR10 (g, r, z), 4'")
 save(fig, "campo.png")
@@ -82,7 +84,9 @@ save(fig, "recorte.png")
 psf_header = fits.getheader(psfex / "horseshoe_r.psf", 1)
 model = fits.getdata(psfex / "horseshoe_r.psf", 1)["PSF_MASK"][0, 0]
 model = model / model.sum()
-fwhm = psf_header["PSF_FWHM"]
+# PSF_FWHM, no cabeçalho, é a estimativa inicial; FWHM_Mean é a largura do modelo ajustado.
+fields = parse(psfex / "psfex.xml").get_table_by_id("PSF_Fields").array
+fwhm = float(fields["FWHM_Mean"][0])
 y, x = np.indices(model.shape)
 center = (np.array(model.shape) - 1) / 2
 radius = np.hypot(x - center[1], y - center[0]) * psf_header["PSF_SAMP"]

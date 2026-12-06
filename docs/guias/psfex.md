@@ -24,6 +24,7 @@ SNR_WIN
 VIGNET(25,25)
 EOF
 
+# Conforme a instalação, o SExtractor se chama source-extractor ou sex.
 source-extractor imagem.fits -c /dev/null -CATALOG_TYPE FITS_LDAC \
     -CATALOG_NAME imagem.cat -PARAMETERS_NAME psf.param \
     -PHOT_APERTURES 10 -SATUR_LEVEL 50000
