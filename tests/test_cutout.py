@@ -127,5 +127,28 @@ class ImcpCommand(unittest.TestCase):
             self.assertEqual(stamp.sum(), 25 * 9.0)
 
 
+class DS9Stamps(unittest.TestCase):
+    def test_stamps_centered_on_the_regions(self):
+        from sltools.catalog.ascii_data import write_ds9cat
+
+        seg, obj = two_objects()
+        obj += np.arange(obj.size, dtype="f4").reshape(obj.shape)  # pixels distintos
+        with tempfile.TemporaryDirectory() as tmp:
+            fits.writeto(Path(tmp) / "obj.fits", obj)
+            fits.writeto(Path(tmp) / "seg.fits", seg)
+            # Regiões DS9 em pixels FITS (origem 1): centros dos objetos 1 e 2 e um ponto vazio.
+            write_ds9cat(x=[8, 28, 16], y=[8, 28, 36], outputfile=str(Path(tmp) / "obj.reg"))
+            result = subprocess.run([sys.executable, "-m", "sltools.pipelines.ds92stamps",
+                                     "-s", "seg.fits", "--shape", "5,3", "obj.reg", "obj.fits"],
+                                    cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for i, (objid, x, y) in enumerate([(1, 7, 7), (2, 27, 27), (0, 15, 35)]):
+                stamp = fits.getdata(Path(tmp) / f"pstamp_{i}_id_{objid}.fits")
+                np.testing.assert_array_equal(stamp, obj[y - 1:y + 2, x - 2:x + 3])
+            table = fits.getdata(Path(tmp) / "regtable_obj.fit", 1)
+            self.assertEqual(list(table["id"]), [1, 2, 0])
+            self.assertEqual(list(table["segmented"]), [True, True, False])
+
+
 if __name__ == "__main__":
     unittest.main()

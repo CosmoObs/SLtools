@@ -34,23 +34,31 @@ from sltools.io import log;
 
 def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None):
     """
-    Function to take snapshots from objects listed in a DS9's regions file
-    
-    Sextractor is run over given 'imagename' and take the snapshots from objects listed
-    in DS9's 'regionfile'.
-    
+    Cut out poststamps of the objects listed in a DS9 regions file
+
+    A poststamp of 'shape' pixels, centered on each region, is cut from
+    'objimg' and written to '<objsfile><i>_id_<ID>.fits'. If a segmentation
+    image is given, each region gets the ID of the object under its center
+    (0 if there is none).
+
     Input:
-     - regionfile : str
-        DS9' regions file
-     - imagename : str
-        FITS image filename
-     - outname_stamps : str
-        String to add to output name of the poststamp images.
-     - outname_cat : str
-     
+     - D_in : dict
+        Output of sltools.catalog.ascii_data.read_ds9cat, plus the image
+        name in 'filename'. Region positions are FITS pixels (origin 1).
+     - objimg : ndarray
+        Image to cut the poststamps from
+     - segimg : ndarray
+        Segmentation image (optional)
+     - shape : (int,int)
+        Poststamp shape (x,y), in pixels
+     - objsfile : str
+        Output poststamps filename prefix
+     - hdr : FITS header
+        Header of 'objimg'; its WCS is updated on each poststamp
+
     Output:
-     -> <bool>
-    
+     -> dict : 'D_in' with the 'id', 'segmented' and 'objfile' columns added
+
     """
 
     from numpy import asarray;
@@ -63,8 +71,11 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
     XY = list(zip(asarray(D_in['x']),asarray(D_in['y'])));
     
     logging.debug("Input ['x'],['y'] points: %s" % (XY));
+
+    # Regiões DS9 usam pixels FITS (origem 1); os arrays, índices de origem 0.
+    XY = [ (int(round(_x-1)),int(round(_y-1))) for _x,_y in XY ];
     
-    if (segimg!=None):
+    if (segimg is not None):
         logging.info("Segmentation image given, looking for objects for each (x,y) on it.");
         objIDs = [ segobjs.centroid2id(segimg,_xy) for _xy in XY ];
     else:
@@ -88,12 +99,8 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
         D_out['objfile'].append(outname);
         logging.info("Output objects/files (#,ID,x,y,filename): %s",(i,objIDs[i],XY[i],outname));
 
-        _otmp,_htmp = imcp.snapshot( objimg, hdr, centroid=(XY[i][0],XY[i][1]), shape=shape );
-        try:
-            pyfits.writeto(outname,_otmp,_htmp);
-        except IOError:
-            os.remove(outname);
-            pyfits.writeto(outname,_otmp,_htmp);
+        _otmp,_htmp = imcp.cutout( objimg, hdr, xc=XY[i][0], yc=XY[i][1], x_size=shape[0], y_size=shape[1] );
+        pyfits.writeto(outname,_otmp,_htmp,overwrite=True);
 
     
     return D_out;
@@ -150,13 +157,13 @@ if __name__ == '__main__' :
     # Read DS9 regionfile..
     #
     D_in = asc.read_ds9cat(regionfile);
-    objimg = pyfits.getdata(imagename,header=False);
+    objimg,hdr = pyfits.getdata(imagename,header=True);
     if segimg:
         segimg = pyfits.getdata(segimg);
         
     D_in['filename'] = imagename;
     
-    D_out = run(D_in, objimg, segimg, shape=shape, objsfile=objsfile, hdr=None);
+    D_out = run(D_in, objimg, segimg, shape=shape, objsfile=objsfile, hdr=hdr);
 
     if cattype.upper() == 'FITS':
         outname = catfile+re.sub(".reg",".fit",regionfile);

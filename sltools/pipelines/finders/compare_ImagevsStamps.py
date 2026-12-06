@@ -21,7 +21,13 @@ from sltools.catalog import table_matching as tbmtch;
 
 # ---
 
-def whole_image(X,Y,imagefile,PARAMS,preset):
+def whole_image(X,Y,imagefile,PARAMS,preset,args={}):
+    """
+    Segment the whole image and keep only the objects under the (X,Y) points
+
+    (X,Y) are array indices (origin 0). Returns the objects image with only
+    the selected objects and their (renumbered) catalog entries.
+    """
 
     centroids = list(zip(X,Y));
     if len(centroids) == 0:
@@ -29,20 +35,20 @@ def whole_image(X,Y,imagefile,PARAMS,preset):
         return False;
 
     # Run Sextractor over the whole image:
-    _Dsex = sextractor.run_segobj(imagefile,PARAMS,preset=preset);
+    _Dsex = sextractor.run_segobj(imagefile,PARAMS,args=args,preset=preset);
     segimg = pyfits.getdata(_Dsex['SEGMENTATION']);
     objimg = pyfits.getdata(_Dsex['OBJECTS']);
 
     objIDs = [ segimg[o_o[1],o_o[0]]  for o_o in centroids ];
-    objIDs = list(set(objIDs)-set([0]));
+    objIDs = sorted(set(objIDs)-set([0]));
 
     # Take only the objects of interest...
     # from image:
-    selobjimg = imcp.copy_objects(objimg,segimg,objIDs);
+    selobjimg = np.where(np.isin(segimg,objIDs),objimg,0);
     del segimg,objimg;
     # and catalog:
     cathdu = pyfits.open(_Dsex['CATALOG'])[1];
-    selobjhdu = fts.select_entries(cathdu,'NUMBER',*objIDs);
+    selobjhdu = fts.select_entries(cathdu,'NUMBER',objIDs);
     del cathdu;
 
     # Re-identify each object:
@@ -107,8 +113,9 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     # Read DS9 regionfile and input imagefile..
     #
     D_in = asc.read_ds9cat(regionfile);
-    X = asarray(D_in['x']);
-    Y = asarray(D_in['y']);
+    # Regiões DS9 usam pixels FITS (origem 1); os arrays, índices de origem 0.
+    X = [ int(round(_x-1)) for _x in D_in['x'] ];
+    Y = [ int(round(_y-1)) for _y in D_in['y'] ];
 
     centroids = list(zip(X,Y));
 
@@ -116,7 +123,7 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     # Segment the whole image at once
     # Needs:
     # X , Y , image(FITS) filename and Sextractor arguments/inputs
-    selobjimg_W,selobjhdu_W = whole_image(X,Y,imagefile,PARAMS,preset);
+    selobjimg_W,selobjhdu_W = whole_image(X,Y,imagefile,PARAMS,preset,args);
     selobjhdu_W.writeto('Whole_image.fit',overwrite=True);
     pyfits.writeto('Whole_image.fits',selobjimg_W,overwrite=True);
     ####################################################################
@@ -136,7 +143,7 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         
         # Take a snapshot
         #
-        _obj,_hdr = imcp.snapshot( img, hdr, centroid=o_o, shape=shape );
+        _obj,_hdr = imcp.cutout( img, hdr, xc=o_o[0], yc=o_o[1], x_size=shape[0], y_size=shape[1] );
         file_i = rootname+"_ps"+str(i)+".fits";
         pyfits.writeto(file_i,_obj,_hdr,overwrite=True);
         del _obj,_hdr;
@@ -145,7 +152,7 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         
         # Run Sextractor over newly created sanpshot..
         #
-        _Dsex = sextractor.run_segobj(file_i, PARAMS,preset=preset);   ### SEXTRACTOR CALL
+        _Dsex = sextractor.run_segobj(file_i, PARAMS,args=args,preset=preset);   ### SEXTRACTOR CALL
         segimg = pyfits.getdata(_Dsex['SEGMENTATION']);
         objimg = pyfits.getdata(_Dsex['OBJECTS']);
         cathdu = pyfits.open(_Dsex['CATALOG'])[1];
@@ -160,7 +167,11 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
 
         _tbList.append(fts.select_entries(cathdu,'NUMBER',objID));
         _flList.append(file_i);
-        _imList.append(imcp.copy_objects(objimg,segimg,[objID]));
+        _imList.append(np.where(segimg==objID,objimg,0));
+
+    if not _tbList:
+        logging.warning("No object found at the center of the poststamps. Finishing.");
+        return;
 
     # Initialize output table and image..
     #

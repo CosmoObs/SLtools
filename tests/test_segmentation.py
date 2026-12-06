@@ -146,5 +146,40 @@ class Image2Stamps(unittest.TestCase):
             self.assert_stamp_matches(stamps[0], segmentation)
 
 
+@unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
+class CompareImageVsStamps(unittest.TestCase):
+    def test_segments_the_whole_image_and_the_stamps(self):
+        from sltools.catalog.ascii_data import write_ds9cat
+        from sltools.pipelines.finders import compare_ImagevsStamps
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                star_field("field.fits")
+                # Duas estrelas, em pixels FITS (origem 1), e um ponto vazio.
+                write_ds9cat(x=[61, 181, 30], y=[51, 151, 170], outputfile="field.reg")
+                compare_ImagevsStamps.run("field.reg", "field.fits", preset="", shape=(41, 41),
+                                          args={"DETECT_THRESH": "5", "FILTER": "N"})
+                whole = fits.getdata("Whole_image.fits")
+                whole_table = fits.getdata("Whole_image.fit", 1)
+                stamps = fits.getdata("Stamps_compose.fits")
+                stamps_table = fits.getdata("Stamps_compose.fit", 1)
+                segmentation = fits.getdata("field_seg.fits")
+                objects = fits.getdata("field_obj.fits")  # imagem sem o fundo do céu
+            finally:
+                os.chdir(cwd)
+
+        selected = np.isin(segmentation, [segmentation[50, 60], segmentation[150, 180]])
+        np.testing.assert_array_equal(whole, np.where(selected, objects, 0))
+        self.assertEqual(len(whole_table), 2)
+        self.assertEqual(len(stamps_table), 2)
+        self.assertEqual(list(stamps_table["filename"]), ["field_ps0.fits", "field_ps1.fits"])
+        # Os objetos segmentados nos selos voltam às posições das estrelas no campo.
+        self.assertEqual(np.unravel_index(np.argmax(stamps), stamps.shape), (50, 60))
+        self.assertGreater(stamps[150, 180], 0)
+        self.assertEqual(stamps[170, 29], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
