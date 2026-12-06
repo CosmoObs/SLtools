@@ -115,6 +115,18 @@ class Image2Stamps(unittest.TestCase):
             for stamp in stamps:
                 self.assert_stamp_matches(stamp, segmentation)
 
+    def test_position_without_object_writes_no_stamp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "field.fits")
+            (Path(tmp) / "stamps.param").write_text("X_IMAGE\nY_IMAGE\nFLUX_AUTO\n")
+            result = subprocess.run([sys.executable, "-m", "sltools.pipelines.image2stamps",
+                                     "-p", "stamps.param", "--outdir", "out",
+                                     "--xo", "0", "--yo", "50", "field.fits"],
+                                    cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("No objects", result.stdout)
+            self.assertEqual(list((Path(tmp) / "out").glob("pstamp_*")), [])
+
     def test_accepts_an_absolute_image_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             stamps, segmentation = self.run_command(tmp, image=str(Path(tmp) / "field.fits"))

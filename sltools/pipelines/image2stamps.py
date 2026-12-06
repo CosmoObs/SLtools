@@ -269,7 +269,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
 
 
     # Is there an identified object on given (xo,yo) point?..
-    objid = segimg[int(yo),int(xo)];
+    objid = segobjs.centroid2id(segimg,(xo,yo));
     if ( objid != 0 ):
         pass;
     else:
@@ -354,10 +354,10 @@ if __name__ == "__main__" :
                       dest='use_header', default=True,
                       help="Do not use existing image header.");
     parser.add_option('--xo',
-                      dest='xo', default=0,
+                      dest='xo', default=None,
                       help="Postion (X) to search for an identified object");
     parser.add_option('--yo',
-                      dest='yo', default=0,
+                      dest='yo', default=None,
                       help="Postion (Y) to search for an identified object");
     parser.add_option('--preset',
                       dest='preset', default='',
@@ -382,8 +382,13 @@ if __name__ == "__main__" :
     paramsfile = opts.params;
     use_header = opts.use_header;
     increase   = opts.incr;
-    xc = int(float(opts.xo));
-    yc = int(float(opts.yo));
+    # --xo e --yo vêm juntos; 0 é uma posição válida.
+    if (opts.xo is None) != (opts.yo is None):
+        parser.error("Give both --xo and --yo, or none of them.");
+    pick = opts.xo is not None;
+    if pick:
+        xc = int(float(opts.xo));
+        yc = int(float(opts.yo));
     dir_name   = opts.dir_name;
     out_name   = opts.file_name;
     instrument = opts.preset;
@@ -441,7 +446,7 @@ if __name__ == "__main__" :
     # Run ObjSShot main function. It passes fits filename and read params and config settings.
     # The output is a list of image arrays (numpy) with identified objects on them.
     #
-    if ( xc != 0 and yc != 0 ):
+    if pick:
         outdic = pickout_obj( fits_image, xo=xc, yo=yc, params=params, args=config['default'], use_header=use_header, increase=float(increase), preset=instrument );
     else:
         outdic = readout_objs( fits_image, params, config['default'], use_header=use_header, increase=float(increase), preset=instrument );
