@@ -73,13 +73,20 @@ class Segmentation(unittest.TestCase):
 
 
 
+class Image2StampsImport(unittest.TestCase):
+    def test_import_does_not_require_sextractor(self):
+        result = subprocess.run([sys.executable, "-c", "import sltools.pipelines.image2stamps"],
+                                env={**os.environ, "PATH": ""}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 @unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
 class Image2Stamps(unittest.TestCase):
-    def run_command(self, tmp, *options):
+    def run_command(self, tmp, *options, image="field.fits"):
         star_field(Path(tmp) / "field.fits")
         (Path(tmp) / "stamps.param").write_text("X_IMAGE\nY_IMAGE\nFLUX_AUTO\n")
         result = subprocess.run([sys.executable, "-m", "sltools.pipelines.image2stamps",
-                                 "-p", "stamps.param", "--outdir", "out", *options, "field.fits"],
+                                 "-p", "stamps.param", "--outdir", "out", *options, image],
                                 cwd=tmp, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         segmentation = fits.getdata(next(Path(tmp).rglob("*_seg.fits")))
@@ -99,11 +106,19 @@ class Image2Stamps(unittest.TestCase):
 
     def test_reads_sextractor_options_from_config_file(self):
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "se.ini").write_text("[default]\nDETECT_THRESH = 5\nFILTER = N\n")
+            # Sem o arquivo, o SExtractor acha as 3 estrelas; com este limiar, só a mais brilhante.
+            (Path(tmp) / "se.ini").write_text("[default]\nDETECT_THRESH = 150\nFILTER = N\n")
             stamps, segmentation = self.run_command(tmp, "-c", "se.ini")
-            self.assertEqual(len(stamps), 3)
+            self.assertEqual(len(stamps), 1)
+            self.assertEqual(segmentation.max(), 1)
+            self.assertEqual(segmentation[50, 60], 1)
             for stamp in stamps:
                 self.assert_stamp_matches(stamp, segmentation)
+
+    def test_accepts_an_absolute_image_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stamps, segmentation = self.run_command(tmp, image=str(Path(tmp) / "field.fits"))
+            self.assertEqual(len(stamps), segmentation.max())
 
     def test_run_returns_stamps_of_the_objects_at_the_centroids(self):
         from sltools.pipelines import image2stamps

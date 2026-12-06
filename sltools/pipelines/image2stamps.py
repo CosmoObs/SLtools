@@ -17,7 +17,7 @@ from sltools.image import segmentation_ids as segobjs;
 from sltools.io import config_parser as cp;
 from sltools.string import regexp;
 from sltools.catalog import ascii_data as asc;
-from sltools.io.check_dependencies import check_deps
+import shutil
 
 #!/usr/bin/env python
 
@@ -52,12 +52,6 @@ list of object IDs (given by SE), header instances and image arrays, respectivel
 
 
 #---------------------------------------------------------------------------------------------------
-
-# Checking dependencies..
-stat = check_deps( binaries=['sex'] );
-if not stat:
-    print("Error: Dependencies check failed. Fix it!", file=sys.stderr);
-    sys.exit(2);
 
 # ---
 
@@ -374,10 +368,16 @@ if __name__ == "__main__" :
 
     (opts,args) = parser.parse_args();
 
+    # SExtractor pode estar instalado como 'sex' ou 'source-extractor'.
+    if not shutil.which( sextractor.executable() ):
+        print("Error: SExtractor ('sex' or 'source-extractor') not found in PATH.", file=sys.stderr);
+        sys.exit(2);
+
     if ( len(args) != 1 ):
         parser.error("Wrong number of arguments. Try option '--help' for usage and help messages.");
 
-    fits_image = args[0];
+    # A execução muda para 'dir_name'; o caminho da imagem precisa ser absoluto.
+    fits_image = os.path.abspath( args[0] );
     configfile = opts.config;
     paramsfile = opts.params;
     use_header = opts.use_header;
@@ -432,10 +432,7 @@ if __name__ == "__main__" :
     # OK.. Now lets run the objects identification procedure..
     # I'll first create a directory to put the output images in there
     #
-    try:
-        os.mkdir( dir_name );
-    except OSError:
-        pass;
+    os.makedirs( dir_name, exist_ok=True );
 
     owd = os.getcwd()+"/";
     os.chdir( dir_name );
@@ -445,9 +442,9 @@ if __name__ == "__main__" :
     # The output is a list of image arrays (numpy) with identified objects on them.
     #
     if ( xc != 0 and yc != 0 ):
-        outdic = pickout_obj( owd+fits_image, xo=xc, yo=yc, params=params, args=config['default'], use_header=use_header, increase=float(increase), preset=instrument );
+        outdic = pickout_obj( fits_image, xo=xc, yo=yc, params=params, args=config['default'], use_header=use_header, increase=float(increase), preset=instrument );
     else:
-        outdic = readout_objs( owd+fits_image, params, config['default'], use_header=use_header, increase=float(increase), preset=instrument );
+        outdic = readout_objs( fits_image, params, config['default'], use_header=use_header, increase=float(increase), preset=instrument );
 
     if ( outdic == False ):
         print("Finished.", file=sys.stderr);
@@ -467,8 +464,7 @@ if __name__ == "__main__" :
 
         print("Writing object (id:) %s image..." % (objIDs[i]), file=sys.stdout);
         outname = out_name+"%04d.fits" % (objIDs[i]);
-        os.system( 'rm %s &> /dev/null' % (outname) );
-        pyfits.writeto( outname, objs_list[i], hdrs_list[i] );
+        pyfits.writeto( outname, objs_list[i], hdrs_list[i], overwrite=True );
 
 
     print("Done.", file=sys.stdout);
