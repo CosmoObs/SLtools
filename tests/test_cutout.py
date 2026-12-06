@@ -1,11 +1,15 @@
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
 
 from sltools.coordinate.wcs_conversion import xy2radec
-from sltools.image.imcp import cutout
+from sltools.image.imcp import cutout, segstamp
 
 
 def image_with_wcs(ny=60, nx=80):
@@ -47,6 +51,80 @@ class Cutout(unittest.TestCase):
                            x_size=11, y_size=7)
         by_pixel, _ = cutout(data, header.copy(), xc=70, yc=20, x_size=11, y_size=7)
         np.testing.assert_array_equal(by_sky, by_pixel)
+
+    def test_full_size_cutout_on_non_square_image(self):
+        data, header = image_with_wcs()
+        stamp, _ = cutout(data, header.copy(), x_size=80, y_size=60)
+        np.testing.assert_array_equal(stamp, data)
+
+    def test_full_size_cutout_applies_the_mask(self):
+        data, _ = image_with_wcs(10, 10)
+        mask = np.where(data < 5)
+        stamp, _ = cutout(data, x_size=10, y_size=10, mask=mask)
+        np.testing.assert_array_equal(stamp, np.where(data < 5, data, 0))
+
+
+def two_objects(ny=40, nx=40):
+    """Segmentação e imagem de objetos com dois objetos de fluxos diferentes."""
+    seg = np.zeros((ny, nx), dtype="i4")
+    obj = np.zeros((ny, nx), dtype="f4")
+    seg[5:9, 5:9], obj[5:9, 5:9] = 1, 7.0
+    seg[25:30, 25:30], obj[25:30, 25:30] = 2, 9.0
+    return seg, obj
+
+
+class Segstamp(unittest.TestCase):
+    def test_object_box_as_large_as_the_image_keeps_only_the_object(self):
+        seg, obj = two_objects(10, 10)
+        seg[:] = 0
+        seg[0, :] = seg[:, 0] = seg[-1, :] = seg[:, -1] = 1  # caixa do objeto 1 = imagem
+        seg[4:6, 4:6] = 2
+        obj[:] = 1.0
+        stamp, _ = segstamp(seg, 1, objimg=obj)
+        np.testing.assert_array_equal(stamp, (seg == 1).astype("f4"))
+
+    def test_object_on_the_first_column(self):
+        seg, obj = two_objects()
+        seg[10:15, 0], obj[10:15, 0] = 3, 5.0
+        stamp, _ = segstamp(seg, 3, objimg=obj)
+        self.assertEqual(stamp.sum(), 25.0)
+
+    def test_without_object_image_uses_the_segmentation(self):
+        seg, _ = two_objects()
+        stamp, _ = segstamp(seg, 2)
+        np.testing.assert_array_equal(stamp, np.full((5, 5), 2))
+
+    def test_zero_object_image_is_used(self):
+        seg, obj = two_objects()
+        stamp, _ = segstamp(seg, 2, objimg=np.zeros_like(obj))
+        np.testing.assert_array_equal(stamp, np.zeros((5, 5)))
+
+
+class ImcpCommand(unittest.TestCase):
+    def run_imcp(self, tmp, *args):
+        result = subprocess.run([sys.executable, "-m", "sltools.cli.imcp", *args],
+                                cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_stamps_of_several_objects(self):
+        seg, obj = two_objects()
+        with tempfile.TemporaryDirectory() as tmp:
+            fits.writeto(Path(tmp) / "obj.fits", obj)
+            fits.writeto(Path(tmp) / "seg.fits", seg)
+            self.run_imcp(tmp, "obj.fits", "--segimg", "seg.fits", "--objIDs", "1,2")
+            self.assertEqual(fits.getdata(Path(tmp) / "pstamp_1.fits").sum(), 16 * 7.0)
+            self.assertEqual(fits.getdata(Path(tmp) / "pstamp_2.fits").sum(), 25 * 9.0)
+
+    def test_increase_enlarges_the_stamp(self):
+        seg, obj = two_objects()
+        with tempfile.TemporaryDirectory() as tmp:
+            fits.writeto(Path(tmp) / "obj.fits", obj)
+            fits.writeto(Path(tmp) / "seg.fits", seg)
+            self.run_imcp(tmp, "obj.fits", "--segimg", "seg.fits", "--objIDs", "2",
+                          "--increase", "3")
+            stamp = fits.getdata(Path(tmp) / "pstamp_2.fits")
+            self.assertEqual(stamp.shape, (11, 11))
+            self.assertEqual(stamp.sum(), 25 * 9.0)
 
 
 if __name__ == "__main__":

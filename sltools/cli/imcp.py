@@ -37,7 +37,7 @@ def main():
 
     # XXX is this option really used?
     parser.add_option('--increase',
-        dest = 'incr', default = 0,
+        dest = 'incr', default = 0, type = 'float',
         help = "Amount of border (enlarge) of object poststamp. It is an additive or multiplicative factor. See 'relative_increase' flag")
 
     # XXX is this option really used?
@@ -104,11 +104,11 @@ def main():
           outpath = '%s_%s.fits' % (prefix, IDs[i])
           print(opts.segimg, infits)
 
-          image, header = imcp.segstamp(seg, IDs[i], objimg = image,
+          stamp, header = imcp.segstamp(seg, IDs[i], objimg = image,
               hdr = hdr, increase = opts.incr, relative_increase = opts.rel_incr)
 
           try:
-              pyfits.writeto(outpath, image, header)
+              pyfits.writeto(outpath, stamp, header)
           except IOError as e:
               sys.stderr.write('error: %s\n' % e)
               sys.exit(1)

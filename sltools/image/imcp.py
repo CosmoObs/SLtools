@@ -86,6 +86,7 @@ def _cutcenter(image, hdr, xc, yc, coord_unit):
             return int(round(xc - 1)), int(round(yc - 1))
         else:
             logging.error("Central positioning is out of valid values (%d, %d)" % (xc, yc))
+            return None, None
 
     return int(xc), int(yc)
 
@@ -157,13 +158,14 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     logging.info("Input image shape: %s", (image.shape))
     logging.info("Output image shape: %s", (x_size, y_size))
 
-    if x_size == image.shape[0] and y_size == image.shape[1]:
+    # Sem máscara, um recorte do tamanho da imagem é a própria imagem.
+    if mask is None and x_size == image.shape[1] and y_size == image.shape[0]:
         logging.warning("Requested output sizes are the same as input image. "
 						"Returning image and header unchanged.")
         return image, hdr
 
     xc, yc = _cutcenter(image, hdr, xc, yc, coord_unit)
-    if not xc:
+    if xc is None:
         return False, False
     logging.info("Central point for output image: %s", (xc, yc))
 
@@ -286,10 +288,7 @@ def segstamp(segimg, id, objimg = None, hdr = None, increase = 0,
     if connected:
       mask = separate_disconected(mask, high_area = True)
 
-    if objimg.any():
-        image = objimg
-    else:
-        image = segimg
+    image = segimg if objimg is None else objimg
 
     newimage, hdr = cutout(image, hdr, xc = int(xc), yc = int(yc),
 	    x_size = int(xsize), y_size = int(ysize), mask = mask)
