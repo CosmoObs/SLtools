@@ -21,8 +21,8 @@ Os cinco primeiros comandos são instalados pelo `uv sync` e rodam com `uv run -
 | `sltools.pipelines.image2stamps` | Segmenta a imagem com SExtractor e grava um selo por objeto, ou só o do objeto em `--xo --yo` | Testado com SExtractor real |
 | `sltools.pipelines.eyescan` | Gera selos para inspeção visual | Executa |
 | `sltools.pipelines.finders.horesh`, `lenzen` | Detectores de arcos | Executa |
-| `sltools.pipelines.ds92stamps` | Recorta um selo em volta de cada região DS9 e, com `-s`, anota o ID do objeto na segmentação | Testado |
-| `sltools.pipelines.finders.compare_ImagevsStamps` | Para cada região DS9, compara o objeto segmentado no campo inteiro com o segmentado num selo | Testado com SExtractor real |
+| `sltools.pipelines.ds92stamps` | Recorta um selo em volta de cada região DS9 (em pixels da imagem) e, com `-s`, anota o ID do objeto na segmentação | Testado |
+| `sltools.pipelines.finders.compare_ImagevsStamps` | Para cada região DS9 (em pixels da imagem), compara o objeto segmentado no campo inteiro com o segmentado num selo | Testado com SExtractor real |
 | `get_nfw_concentration` | Concentração de halos NFW (executável C e extensão Python) | Testado ([guia](guias/nfw.md)) |
 | `compute_nfw_lens_parameters` | κ_s e x_s de lentes NFW (executável C++ e extensão Python) | Testado ([guia](guias/nfw.md)) |
 

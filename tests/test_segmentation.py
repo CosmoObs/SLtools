@@ -148,6 +148,51 @@ class Image2Stamps(unittest.TestCase):
 
 @unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
 class CompareImageVsStamps(unittest.TestCase):
+    def run_in(self, tmp, regions, shape=(41, 41), image="field.fits"):
+        from sltools.catalog.ascii_data import write_ds9cat
+        from sltools.pipelines.finders import compare_ImagevsStamps
+
+        cwd = os.getcwd()
+        os.chdir(tmp)
+        try:
+            xs, ys = zip(*regions)
+            write_ds9cat(x=list(xs), y=list(ys), outputfile="field.reg")
+            compare_ImagevsStamps.run("field.reg", image, preset="", shape=shape,
+                                      args={"DETECT_THRESH": "5", "FILTER": "N"})
+            return {name: fits.getdata(name, 1 if name.endswith(".fit") else 0)
+                    for name in ("Whole_image.fits", "Whole_image.fit",
+                                 "Stamps_compose.fits", "Stamps_compose.fit")}
+        finally:
+            os.chdir(cwd)
+
+    def test_run_without_objects_replaces_previous_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "field.fits")
+            self.run_in(tmp, [(61, 51)])
+            out = self.run_in(tmp, [(30, 170)])
+        self.assertEqual(len(out["Whole_image.fit"]), 0)
+        self.assertEqual(len(out["Stamps_compose.fit"]), 0)
+        self.assertIn("FILENAME", out["Stamps_compose.fit"].names)
+        self.assertFalse(out["Stamps_compose.fits"].any())
+
+    def test_regions_on_the_same_object_are_composed_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "field.fits")
+            out = self.run_in(tmp, [(61, 51), (62, 51)])
+        self.assertEqual(len(out["Whole_image.fit"]), 1)
+        self.assertEqual(len(out["Stamps_compose.fit"]), 1)
+        self.assertAlmostEqual(out["Stamps_compose.fits"].max(), out["Whole_image.fits"].max(),
+                               delta=0.05 * out["Whole_image.fits"].max())
+
+    def test_stamps_larger_than_the_field_of_an_integer_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "float.fits")
+            fits.writeto(Path(tmp) / "field.fits", fits.getdata(Path(tmp) / "float.fits").astype("i2"))
+            out = self.run_in(tmp, [(61, 51)], shape=(260, 220))
+        self.assertEqual(out["Stamps_compose.fits"].shape, (200, 240))
+        self.assertEqual(len(out["Stamps_compose.fit"]), 1)
+        self.assertEqual(np.unravel_index(np.argmax(out["Stamps_compose.fits"]), (200, 240)), (50, 60))
+
     def test_segments_the_whole_image_and_the_stamps(self):
         from sltools.catalog.ascii_data import write_ds9cat
         from sltools.pipelines.finders import compare_ImagevsStamps

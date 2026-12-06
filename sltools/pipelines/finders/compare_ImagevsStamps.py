@@ -15,7 +15,8 @@ import re;
 import sltools;
 from sltools.catalog import ascii_data as asc;
 from sltools.catalog import fits_data as fts;
-from sltools.image import imcp,combine;
+from sltools.image import imcp;
+from sltools.image import segmentation_ids as segobjs;
 from sltools.image import sextractor;
 from sltools.catalog import table_matching as tbmtch;
 
@@ -26,7 +27,8 @@ def whole_image(X,Y,imagefile,PARAMS,preset,args={}):
     Segment the whole image and keep only the objects under the (X,Y) points
 
     (X,Y) are array indices (origin 0). Returns the objects image with only
-    the selected objects and their (renumbered) catalog entries.
+    the selected objects, their (renumbered) catalog entries and, for each
+    point, the ID of the object under it (0 if none) in the segmentation.
     """
 
     centroids = list(zip(X,Y));
@@ -39,8 +41,8 @@ def whole_image(X,Y,imagefile,PARAMS,preset,args={}):
     segimg = pyfits.getdata(_Dsex['SEGMENTATION']);
     objimg = pyfits.getdata(_Dsex['OBJECTS']);
 
-    objIDs = [ segimg[o_o[1],o_o[0]]  for o_o in centroids ];
-    objIDs = sorted(set(objIDs)-set([0]));
+    pointIDs = [ segobjs.centroid2id(segimg,o_o) for o_o in centroids ];
+    objIDs = sorted(set(pointIDs)-set([0]));
 
     # Take only the objects of interest...
     # from image:
@@ -55,10 +57,40 @@ def whole_image(X,Y,imagefile,PARAMS,preset,args={}):
     for i in range(len(objIDs)):
         selobjhdu.data.field('NUMBER')[i] = i;
     
-    return (selobjimg,selobjhdu);
+    return (selobjimg,selobjhdu,pointIDs);
 
 
 # ---
+
+def _paste(groundimg, stamp, xc, yc):
+    """
+    Copy the non-null pixels of 'stamp' into 'groundimg', with the stamp
+    center at index (xc, yc), as imcp.cutout placed it; parts of the
+    stamp outside 'groundimg' are dropped.
+    """
+    ny, nx = stamp.shape;
+    x0 = xc - nx//2;
+    y0 = yc - ny//2;
+    gx0, gx1 = max(0, x0), min(groundimg.shape[1], x0 + nx);
+    gy0, gy1 = max(0, y0), min(groundimg.shape[0], y0 + ny);
+    if gx1 <= gx0 or gy1 <= gy0:
+        return;
+    piece = stamp[gy0-y0:gy1-y0, gx0-x0:gx1-x0];
+    target = groundimg[gy0:gy1, gx0:gx1];
+    target[piece != 0] = piece[piece != 0];
+
+# ---
+
+def _filenames_table(filenames):
+    """Table with a FILENAME column, empty if 'filenames' is empty."""
+    width = max([1] + [ len(f) for f in filenames ]);
+    column = pyfits.Column(name='FILENAME', format='%dA' % width,
+                           array=np.array(filenames, dtype='U%d' % width));
+    return pyfits.BinTableHDU.from_columns([column]);
+
+# ---
+
+OUTPUTS = ('Whole_image.fit', 'Whole_image.fits', 'Stamps_compose.fit', 'Stamps_compose.fits');
 
 def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , tablefile="objectsTb"):# ,stampsfile="pstamp_"):
     """
@@ -93,8 +125,13 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         Output file rootnames
     
     Output:
-     - tbhdu : pyfits.BinTableHDU
-        Output (fits) table with objects' computed parameters
+     - None. Writes, in the current directory, 'Whole_image.fits' and
+       'Whole_image.fit' (objects under the points, segmented on the whole
+       image, and their catalog) and 'Stamps_compose.fits' and
+       'Stamps_compose.fit' (the same, segmented on each poststamp). Points
+       on an object already processed are skipped, so both catalogs have
+       one row per object. Raises ValueError if a region is not in image
+       pixels or has its center outside the image.
     
     ---
     """
@@ -109,36 +146,48 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     _tbList = [];
     _flList = [];
     _imList = [];
-    
+
+    # Resultados de uma execução anterior não podem sobrar se esta terminar antes.
+    for name in OUTPUTS:
+        if os.path.exists(name):
+            os.remove(name);
+
     # Read DS9 regionfile and input imagefile..
     #
     D_in = asc.read_ds9cat(regionfile);
+    img,hdr = pyfits.getdata(imagefile,header=True);
     # Regiões DS9 usam pixels FITS (origem 1); os arrays, índices de origem 0.
-    X = [ int(round(_x-1)) for _x in D_in['x'] ];
-    Y = [ int(round(_y-1)) for _y in D_in['y'] ];
-
-    centroids = list(zip(X,Y));
+    # Regiões fora da imagem ou em coordenadas do céu levantam ValueError.
+    centroids = asc.ds9_image_positions(D_in, img.shape, hdr);
+    if not centroids:
+        logging.warning("No regions in %s. Finishing.", regionfile);
+        return;
+    X,Y = zip(*centroids);
 
     ####################################################################
     # Segment the whole image at once
     # Needs:
     # X , Y , image(FITS) filename and Sextractor arguments/inputs
-    selobjimg_W,selobjhdu_W = whole_image(X,Y,imagefile,PARAMS,preset,args);
+    selobjimg_W,selobjhdu_W,wholeIDs = whole_image(X,Y,imagefile,PARAMS,preset,args);
     selobjhdu_W.writeto('Whole_image.fit',overwrite=True);
     pyfits.writeto('Whole_image.fits',selobjimg_W,overwrite=True);
     ####################################################################
-        
-    img,hdr = pyfits.getdata(imagefile,header=True);
+
     logging.debug("Centroids: %s",centroids);
 
     rootname = re.sub(".fits","",imagefile);
 
     # For each centroid, do:
     #
-    i=-1;
-    xy = centroids[:];
-    for o_o in centroids:
-        i+=1;
+    xy = [];
+    seen = set();
+    for i,(o_o,wholeID) in enumerate(zip(centroids,wholeIDs)):
+        # Regiões sobre o mesmo objeto do campo inteiro geram um só selo,
+        # como no catálogo do campo inteiro.
+        if wholeID and wholeID in seen:
+            logging.info("Point %s: object %s already processed, skipping.",i,wholeID);
+            continue;
+        seen.add(wholeID);
         logging.info("Process %s, point: %s",i,o_o);
         
         # Take a snapshot
@@ -160,7 +209,6 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         objID = segimg[y_i,x_i];
         
         if not objID:
-            lixo = xy.remove(o_o);
             continue;
             
         logging.info("ObjectID: %s being readout",objID);
@@ -168,27 +216,29 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
         _tbList.append(fts.select_entries(cathdu,'NUMBER',objID));
         _flList.append(file_i);
         _imList.append(np.where(segimg==objID,objimg,0));
+        xy.append(o_o);
 
-    if not _tbList:
-        logging.warning("No object found at the center of the poststamps. Finishing.");
-        return;
+    # Compose the output image with the objects segmented on each stamp.
+    # Float, as the SExtractor objects images, whatever the input type.
+    #
+    selobjimg_S = np.zeros(img.shape,dtype=np.float32);
+    for stamp,o_o in zip(_imList,xy):
+        _paste(selobjimg_S,stamp,o_o[0],o_o[1]);
 
-    # Initialize output table and image..
+    # and the output table, empty (with the same columns) if no stamp
+    # has an object at its center.
     #
-    selobjhdu_S = _tbList[0];
-    selobjimg_S = np.zeros(img.shape,dtype=img.dtype);    
-    selobjimg_S = combine.add_images(selobjimg_S,_imList[0],x=xy[0][0],y=xy[0][1]);
-    #
-    # and do the same for each object
-    #
-    for i in range(1,len(_tbList)):
-        selobjhdu_S = fts.extend_tbHDU(selobjhdu_S,_tbList[i]);
-        selobjimg_S = combine.add_images(selobjimg_S,_imList[i],x=xy[i][0],y=xy[i][1]);
+    if _tbList:
+        selobjhdu_S = _tbList[0];
+        for i in range(1,len(_tbList)):
+            selobjhdu_S = fts.extend_tbHDU(selobjhdu_S,_tbList[i]);
+    else:
+        logging.warning("No object found at the center of the poststamps.");
+        selobjhdu_S = fts.select_rows(cathdu,[]);
 
     # Write down the FITS catalog..
     #
-    tb_flList = fts.dict_to_tbHDU({'filename':_flList});
-    selobjhdu_S = fts.merge_tbHDU(selobjhdu_S,tb_flList);
+    selobjhdu_S = fts.merge_tbHDU(selobjhdu_S,_filenames_table(_flList));
 
     # And the FITS image, composed by the well segmented objects..
     #
