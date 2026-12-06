@@ -50,7 +50,7 @@ class PSFExRun(unittest.TestCase):
             (path / "default.psfex").write_text("\n".join(lines) + "\n")
 
             env = dict(os.environ, PYTHONPATH=str(ROOT))
-            subprocess.run([sys.executable, ROOT / "bin/psfex.py", "stars.cat", "-c", "default.psfex",
+            subprocess.run([sys.executable, "-m", "sltools.cli.psfex", "stars.cat", "-c", "default.psfex",
                             "-nproc", "2"], cwd=path, env=env, check=True, capture_output=True)
             [model] = glob.glob(str(path / "psfex-*" / "stars.psf"))
             header = fits.getheader(model, 1)

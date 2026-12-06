@@ -45,7 +45,7 @@ class Segmentation(unittest.TestCase):
                 self.assertAlmostEqual(brightest["X_IMAGE"], 61, delta=0.5)  # FITS: origem 1
                 self.assertAlmostEqual(brightest["Y_IMAGE"], 51, delta=0.5)
 
-                command = [sys.executable, ROOT / "bin/segobj2pstamp.py", "-o", "stamp.fits",
+                command = [sys.executable, "-m", "sltools.cli.segobj2pstamp", "-o", "stamp.fits",
                            out["OBJECTS"], out["SEGMENTATION"], str(brightest["NUMBER"])]
                 subprocess.run(command, check=True, capture_output=True)
                 stamp = fits.getdata("stamp.fits")

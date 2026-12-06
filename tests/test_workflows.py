@@ -35,7 +35,7 @@ class Workflows(unittest.TestCase):
             mask = Path(tmp) / "mask.fits"
             fits.writeto(src, np.array([[1, 2], [3, 4]]), fits.Header({"OBJECT": "example"}))
             fits.writeto(mask, np.array([[0, -1], [2, 0]]))
-            command = [sys.executable, ROOT / "bin/mask.py", src, mask, "9"]
+            command = [sys.executable, "-m", "sltools.cli.mask", src, mask, "9"]
             result = subprocess.run(command, capture_output=True, check=True)
             with fits.open(io.BytesIO(result.stdout)) as hdus:
                 np.testing.assert_array_equal(hdus[0].data, [[1, 9], [9, 4]])
@@ -67,7 +67,7 @@ class Workflows(unittest.TestCase):
             )
             executable.chmod(0o755)
             env = dict(os.environ, PATH=f"{path}:{os.environ['PATH']}", PYTHONPATH=str(ROOT))
-            command = [sys.executable, ROOT / "bin/psfex.py", "input.cat", "-c", "model.cfg", "-nproc", "2"]
+            command = [sys.executable, "-m", "sltools.cli.psfex", "input.cat", "-c", "model.cfg", "-nproc", "2"]
             subprocess.run(command, cwd=path, env=env, capture_output=True, check=True)
             executable.write_text("#!/bin/sh\nexit 7\n")
             result = subprocess.run(command, cwd=path, env=env, capture_output=True)
