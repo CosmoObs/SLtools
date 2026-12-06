@@ -80,6 +80,22 @@ class Image2StampsImport(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class CompareImageVsStampsRegions(unittest.TestCase):
+    def test_invalid_regions_keep_previous_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "field.fits")
+            (Path(tmp) / "field.reg").write_text("fk5\ncircle(150.001,2.001,1\")\n")
+            (Path(tmp) / "Whole_image.fits").write_text("execução anterior")
+            result = subprocess.run([sys.executable, "-m",
+                                     "sltools.pipelines.finders.compare_ImagevsStamps",
+                                     "field.reg", "field.fits"],
+                                    cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("fk5", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertTrue((Path(tmp) / "Whole_image.fits").exists())
+
+
 @unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
 class Image2Stamps(unittest.TestCase):
     def run_command(self, tmp, *options, image="field.fits"):

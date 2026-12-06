@@ -147,18 +147,19 @@ def run(regionfile, imagefile, args={}, preset='HST_Arcs', shape=(100,100)):# , 
     _flList = [];
     _imList = [];
 
-    # Resultados de uma execução anterior não podem sobrar se esta terminar antes.
-    for name in OUTPUTS:
-        if os.path.exists(name):
-            os.remove(name);
-
     # Read DS9 regionfile and input imagefile..
     #
     D_in = asc.read_ds9cat(regionfile);
     img,hdr = pyfits.getdata(imagefile,header=True);
     # Regiões DS9 usam pixels FITS (origem 1); os arrays, índices de origem 0.
-    # Regiões fora da imagem ou em coordenadas do céu levantam ValueError.
+    # Regiões fora da imagem ou em coordenadas do céu levantam ValueError,
+    # antes de qualquer arquivo ser apagado ou gravado.
     centroids = asc.ds9_image_positions(D_in, img.shape, hdr);
+
+    # Resultados de uma execução anterior não podem sobrar se esta terminar antes.
+    for name in OUTPUTS:
+        if os.path.exists(name):
+            os.remove(name);
     if not centroids:
         logging.warning("No regions in %s. Finishing.", regionfile);
         return;
@@ -253,6 +254,10 @@ if __name__ == '__main__':
     if len(sys.argv) < 3:
         print("Usage:\n   %s  <RegionFile.reg> <Image.fits>" % (os.path.basename(sys.argv[0])));
         sys.exit(0);
-    run(sys.argv[1],sys.argv[2]);
+    try:
+        run(sys.argv[1],sys.argv[2]);
+    except ValueError as e:
+        print("Error: %s" % e, file=sys.stderr);
+        sys.exit(2);
     print("Done.")
     
