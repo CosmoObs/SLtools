@@ -246,77 +246,144 @@ def read_ds9cat(regionfile):
 
     Only regions marked with a 'circle' or 'box' are read.
     'color' used for region marks (circle/box) are given as
-    output together with 'x','y','dx','dy' as list in a 
-    dictionary. The key 'image' in the output (<dict>) gives
+    output together with 'x','y','size' as list in a
+    dictionary. The key 'filename' in the output (<dict>) gives
     the filename in the 'regionfile'.
-    
+
+    'system' gives the coordinate system of each region ('image',
+    'physical', 'fk5', ...). As in DS9, it is 'physical' until the
+    file declares another one, and a region without color gets the
+    color of the 'global' line ('green' by default). Values are
+    returned as given in the file: pixels for 'image' and 'physical',
+    sky coordinates otherwise. Use ds9_image_positions to convert
+    them to array indices.
+
     Input:
      - regionfile   :   ASCII (ds9 format) file
-     
+
     Output:
-     -> {'image':str,'x':[],'y':[],'size':[],'marker':[],'color':[]}
-    
-    
+     -> {'filename':str,'x':[],'y':[],'size':[],'marker':[],'color':[],'system':[]}
+
+
     Example:
-    
+
     >>> write_ds9cat(x=[1,2],y=[0,3],outputfile='test.reg',size=[10,15])
-    >>> 
+    >>>
     >>> D = read_ds9cat('test.reg')
-    >>> 
-    
+    >>>
+
     """
-    
-    D_out = {'filename':'', 'marker':[], 'color':[], 'x':[], 'y':[], 'size':[]};
+
+    D_out = {'filename':'', 'marker':[], 'color':[], 'x':[], 'y':[], 'size':[], 'system':[]};
+
+    def number(value):
+        value = value.strip();
+        for convert in (int, float):
+            try:
+                return convert(value);
+            except ValueError:
+                pass;
+        return value;
+
+    system = 'physical';
+    global_color = 'green';
 
     fp = open(regionfile,'r');
 
     for line in fp.readlines():
 
-        if (re.search("^#",line)):
+        line = line.strip();
+        if line.startswith('#'):
             if (re.search("Filename",line)):
                 imagename = line.split("/")[-1];
                 D_out['filename'] = re.sub("# Filename: ","",imagename).rstrip('\n');
             continue;
 
-        else:
-            try:
-                _cl = re.search('(?<=color\\=).*',line).group();
-                color = _cl.split()[0];
-            except AttributeError:
-                pass;
+        # As propriedades da região (cor etc.) vêm depois do '#'.
+        body, _, props = line.partition('#');
+        if body.strip().startswith('global'):
+            _cl = re.search(r'color=(\S+)', body);
+            if _cl:
+                global_color = _cl.group(1);
+            continue;
 
-            if re.search("circle",line) or re.search("box",line):
-                marker = line.split("(")[0];
+        _cl = re.search(r'color=(\S+)', props);
+        color = _cl.group(1) if _cl else global_color;
+
+        # Uma linha pode ter vários comandos separados por ';', como 'fk5;circle(...)'.
+        for part in body.split(';'):
+            part = part.strip();
+            if re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', part):
+                system = part.lower();
+                continue;
+
+            _fg = re.match(r'[+-]?\s*(circle|box)\s*\(([^)]*)\)', part);
+            if not _fg:
+                continue;
+            marker = _fg.group(1);
+            values = _fg.group(2).split(',');
+            if marker == 'box':
+                x, y, dx, dy = values[:4];
+                dx, dy = number(dx), number(dy);
+                # Tamanhos com unidade (10") ficam como texto.
+                size = dx if isinstance(dx, str) or isinstance(dy, str) else max(dx, dy);
             else:
-                continue;
+                x, y, size = values[:3];
+                size = number(size);
 
-            try:
-                _fg = re.sub("\\)","",re.search('(?<=box\\().*\\)',line).group());
-                x,y,dx,dy = _fg.split(sep=",")[:4];
-                D_out['x'].append(eval(x));
-                D_out['y'].append(eval(y));
-                D_out['size'].append(max(eval(dx),eval(dy)));
-                D_out['color'].append(color);
-                D_out['marker'].append(marker);
-                continue;
-            except AttributeError:
-                pass;
-
-            try:
-                _fg = re.sub("\\)","",re.search('(?<=circle\\().*\\)',line).group());
-                x,y,R = _fg.split(sep=",")[:3];
-                D_out['x'].append(eval(x));
-                D_out['y'].append(eval(y));
-                D_out['size'].append(eval(R));
-                D_out['color'].append(color);
-                D_out['marker'].append(marker);
-                continue;
-            except AttributeError:
-                pass;
+            D_out['x'].append(number(x));
+            D_out['y'].append(number(y));
+            D_out['size'].append(size);
+            D_out['color'].append(color);
+            D_out['marker'].append(marker);
+            D_out['system'].append(system);
 
     fp.close();
     return D_out;
-    
+
+
+def ds9_image_positions(regions, shape, hdr=None):
+    """ Array indices (x, y) of the centers of DS9 regions given in pixels
+
+    DS9 pixels start at 1 and each pixel spans +-0.5 around its center;
+    the indices start at 0. Regions must be in 'image' coordinates, or
+    in 'physical' ones when the image header has no LTV/LTM transform.
+
+    Input:
+     - regions : dict
+        Output of read_ds9cat
+     - shape : (int, int)
+        Image shape (ny, nx)
+     - hdr : FITS header
+        Image header, to check the 'physical' coordinates
+
+    Output:
+     -> [(x, y),] : array indices of each region center
+
+    Raises ValueError for regions in other coordinate systems or with
+    the center outside the image.
+    """
+
+    identity = {'LTV1': 0, 'LTV2': 0, 'LTM1_1': 1, 'LTM2_2': 1, 'LTM1_2': 0, 'LTM2_1': 0};
+
+    positions = [];
+    for i, (x, y, system) in enumerate(zip(regions['x'], regions['y'], regions['system'])):
+        if system == 'physical' and hdr is not None and any(
+                hdr.get(key, value) != value for key, value in identity.items()):
+            raise ValueError("Region %d is in 'physical' coordinates, which differ from image "
+                             "pixels in this image (LTV/LTM keywords); save the regions in 'image'." % i);
+        if system not in ('image', 'physical'):
+            raise ValueError("Region %d is in '%s' coordinates; save the regions in 'image'." % (i, system));
+
+        xi = int(np.floor(float(x) - 0.5));
+        yi = int(np.floor(float(y) - 0.5));
+        if not (0 <= xi < shape[1] and 0 <= yi < shape[0]):
+            raise ValueError("Region %d, centered at (%s, %s), is outside the %dx%d image."
+                             % (i, x, y, shape[1], shape[0]));
+        positions.append((xi, yi));
+
+    return positions;
+
 # ---
 if __name__ == "__main__":
     import doctest;

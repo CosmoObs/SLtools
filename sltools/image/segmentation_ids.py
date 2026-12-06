@@ -49,6 +49,9 @@ def centroid2id(segimg, centroid):
     xo,yo = centroid;
     xo = int(float(xo));
     yo = int(float(yo));
+    # Índices negativos dariam a volta no array: fora da imagem não há objeto.
+    if not (0 <= yo < segimg.shape[0] and 0 <= xo < segimg.shape[1]):
+        return 0;
     objid = segimg[yo,xo];
 
     return (objid);

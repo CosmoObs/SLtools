@@ -147,6 +147,66 @@ class ImcpCommand(unittest.TestCase):
 
 
 class DS9Stamps(unittest.TestCase):
+    def run_ds92stamps(self, tmp, *args):
+        return subprocess.run([sys.executable, "-m", "sltools.pipelines.ds92stamps", *args],
+                              cwd=tmp, capture_output=True, text=True)
+
+    def write_images(self, tmp):
+        seg, obj = two_objects()
+        fits.writeto(Path(tmp) / "obj.fits", obj)
+        fits.writeto(Path(tmp) / "seg.fits", seg)
+        return seg, obj
+
+    def test_table_columns_keep_their_types(self):
+        from sltools.catalog.ascii_data import write_ds9cat
+
+        seg, obj = two_objects()
+        seg[seg == 2] = 16777217  # não cabe num float32
+        with tempfile.TemporaryDirectory() as tmp:
+            fits.writeto(Path(tmp) / "obj.fits", obj)
+            fits.writeto(Path(tmp) / "seg.fits", seg)
+            write_ds9cat(x=[8, 28.5], y=[8, 28], outputfile=str(Path(tmp) / "obj.reg"))
+            result = self.run_ds92stamps(tmp, "-s", "seg.fits", "obj.reg", "obj.fits")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with fits.open(Path(tmp) / "regtable_obj.fit") as hdus:
+                columns = hdus[1].columns
+                table = hdus[1].data
+                formats = {name: columns[name].format for name in ("X", "Y", "ID", "SEGMENTED")}
+                ids = list(table["ID"])
+                xs = list(table["X"])
+        self.assertEqual(formats, {"X": "D", "Y": "K", "ID": "J", "SEGMENTED": "L"})
+        self.assertEqual(ids, [1, 16777217])
+        self.assertEqual(xs, [8, 28.5])
+
+    def test_absolute_region_path(self):
+        from sltools.catalog.ascii_data import write_ds9cat
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_images(tmp)
+            region = Path(tmp) / "obj.reg"
+            write_ds9cat(x=[8], y=[8], outputfile=str(region))
+            result = self.run_ds92stamps(tmp, "-t", "csv", str(region), "obj.fits")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((Path(tmp) / "regtable_obj.csv").exists())
+
+    def test_rejects_regions_in_sky_coordinates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_images(tmp)
+            (Path(tmp) / "obj.reg").write_text("fk5\ncircle(150.001,2.001,1\")\n")
+            result = self.run_ds92stamps(tmp, "obj.reg", "obj.fits")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("fk5", result.stderr)
+            self.assertEqual(list(Path(tmp).glob("pstamp_*")), [])
+
+    def test_rejects_regions_outside_the_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_images(tmp)
+            (Path(tmp) / "obj.reg").write_text("image\ncircle(0,20,3)\n")
+            result = self.run_ds92stamps(tmp, "-s", "seg.fits", "obj.reg", "obj.fits")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("outside", result.stderr)
+            self.assertEqual(list(Path(tmp).glob("pstamp_*")), [])
+
     def test_stamps_centered_on_the_regions(self):
         from sltools.catalog.ascii_data import write_ds9cat
 

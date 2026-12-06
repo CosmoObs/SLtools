@@ -84,6 +84,63 @@ class ExtendTable(unittest.TestCase):
         self.assertEqual(list(table.data["NUMBER"]), [3, 1])
 
 
+class DS9Regions(unittest.TestCase):
+    def read(self, text):
+        from sltools.catalog.ascii_data import read_ds9cat
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "r.reg"
+            path.write_text(text)
+            return read_ds9cat(str(path))
+
+    def test_region_without_color_gets_the_default(self):
+        regions = self.read("image\ncircle(10,20,3)\ncircle(5,6,2) # color=red\ncircle(7,8,2)\n")
+        self.assertEqual(regions["color"], ["green", "red", "green"])
+        self.assertEqual((regions["x"], regions["y"], regions["size"]), ([10, 5, 7], [20, 6, 8], [3, 2, 2]))
+
+    def test_global_color_is_the_default(self):
+        regions = self.read("global color=cyan width=1\nimage\ncircle(10,20,3)\n")
+        self.assertEqual(regions["color"], ["cyan"])
+
+    def test_coordinate_system_of_each_region(self):
+        regions = self.read("circle(1,2,3)\nimage\nbox(4,5,6,7,0)\nfk5;circle(150.5,2.5,1\")\n")
+        self.assertEqual(regions["system"], ["physical", "image", "fk5"])
+        self.assertEqual(regions["x"][2], 150.5)
+
+    def test_image_positions_are_array_indices(self):
+        from sltools.catalog.ascii_data import ds9_image_positions
+
+        regions = self.read("image\ncircle(1,1,3)\ncircle(10.4,5.6,3)\n")
+        self.assertEqual(ds9_image_positions(regions, (6, 10)), [(0, 0), (9, 5)])
+
+    def test_image_positions_reject_sky_and_outside_regions(self):
+        from sltools.catalog.ascii_data import ds9_image_positions
+
+        with self.assertRaisesRegex(ValueError, "fk5"):
+            ds9_image_positions(self.read("fk5\ncircle(150,2,1\")\n"), (6, 10))
+        with self.assertRaisesRegex(ValueError, "outside"):
+            ds9_image_positions(self.read("image\ncircle(11,1,3)\n"), (6, 10))
+
+    def test_physical_regions_need_an_identity_transform(self):
+        from sltools.catalog.ascii_data import ds9_image_positions
+
+        regions = self.read("physical\ncircle(2,3,1)\n")
+        self.assertEqual(ds9_image_positions(regions, (6, 10)), [(1, 2)])
+        with self.assertRaisesRegex(ValueError, "physical"):
+            ds9_image_positions(regions, (6, 10), fits.Header({"LTV1": -100.0}))
+
+
+class CentroidToId(unittest.TestCase):
+    def test_position_outside_the_image_has_no_object(self):
+        from sltools.image.segmentation_ids import centroid2id
+
+        segmentation = np.zeros((5, 5), dtype="i4")
+        segmentation[:, -1] = 7
+        self.assertEqual(centroid2id(segmentation, (4, 2)), 7)
+        self.assertEqual(centroid2id(segmentation, (-1, 2)), 0)
+        self.assertEqual(centroid2id(segmentation, (2, 5)), 0)
+
+
 class DictToTable(unittest.TestCase):
     def test_column_formats(self):
         from sltools.catalog import fits_data

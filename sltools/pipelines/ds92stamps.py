@@ -59,6 +59,9 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
     Output:
      -> dict : 'D_in' with the 'id', 'segmented' and 'objfile' columns added
 
+    Raises ValueError, before writing any poststamp, if a region is not in
+    image pixels or has its center outside the image.
+
     """
 
     from numpy import asarray;
@@ -68,12 +71,11 @@ def run(D_in, objimg, segimg=None, shape=(100,100), objsfile='pstamp_', hdr=None
 
     # Detect objects corresponding to given centroids..
     #
-    XY = list(zip(asarray(D_in['x']),asarray(D_in['y'])));
-    
-    logging.debug("Input ['x'],['y'] points: %s" % (XY));
+    logging.debug("Input ['x'],['y'] points: %s" % (list(zip(D_in['x'],D_in['y']))));
 
     # Regiões DS9 usam pixels FITS (origem 1); os arrays, índices de origem 0.
-    XY = [ (int(round(_x-1)),int(round(_y-1))) for _x,_y in XY ];
+    # Regiões fora da imagem ou em coordenadas do céu levantam ValueError.
+    XY = asc.ds9_image_positions(D_in, objimg.shape, hdr);
     
     if (segimg is not None):
         logging.info("Segmentation image given, looking for objects for each (x,y) on it.");
@@ -163,18 +165,20 @@ if __name__ == '__main__' :
         
     D_in['filename'] = imagename;
     
-    D_out = run(D_in, objimg, segimg, shape=shape, objsfile=objsfile, hdr=hdr);
+    try:
+        D_out = run(D_in, objimg, segimg, shape=shape, objsfile=objsfile, hdr=hdr);
+    except ValueError as e:
+        print("Error: %s" % e, file=sys.stderr);
+        sys.exit(2);
 
+    # O catálogo vai para o diretório atual, como os selos.
+    rootname = os.path.splitext(os.path.basename(regionfile))[0];
     if cattype.upper() == 'FITS':
-        outname = catfile+re.sub(".reg",".fit",regionfile);
+        outname = catfile+rootname+".fit";
         tbhdu = fts.dict_to_tbHDU(D_out, D_out['filename']+"_stamps", 'filename','x','y','color','segmented','id','objfile');
-        try:
-            tbhdu.writeto(outname);
-        except IOError:
-            os.remove(outname);
-            tbhdu.writeto(outname);
+        tbhdu.writeto(outname,overwrite=True);
     else:
-        outname = catfile+re.sub(".reg",".csv",regionfile);
+        outname = catfile+rootname+".csv";
         asc.dict_to_csv(D_out,filename=outname,fieldnames=['filename','x','y','color','segmented','id','objfile']);
     
     print("Done.", file=sys.stdout);
