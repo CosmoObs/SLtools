@@ -41,8 +41,8 @@ def nearest_neighbour(xy_check, xy_truth):
     ---
     """
     
-    x_check,y_check = list(zip(*xy_check))
-    x_truth,y_truth = list(zip(*xy_truth))
+    x_check,y_check = np.asarray(list(zip(*xy_check)),dtype=float)
+    x_truth,y_truth = np.asarray(list(zip(*xy_truth)),dtype=float)
     logging.debug("X,Y of Check table: \n(X):%s \n(Y):%s",x_check,y_check)
     logging.debug("X,Y of Truth table: \n(X):%s \n(Y):%s",x_truth,y_truth)
 
@@ -93,8 +93,8 @@ def match_positions(xy_check, xy_truth, radius):
     ---
     """
     
-    x_check,y_check = list(zip(*xy_check))
-    x_truth,y_truth = list(zip(*xy_truth))
+    x_check,y_check = np.asarray(list(zip(*xy_check)),dtype=float)
+    x_truth,y_truth = np.asarray(list(zip(*xy_truth)),dtype=float)
     logging.debug("X,Y of Check table: \n(X):%s \n(Y):%s",x_check,y_check)
     logging.debug("X,Y of Truth table: \n(X):%s \n(Y):%s",x_truth,y_truth)
 

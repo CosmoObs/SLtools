@@ -140,6 +140,15 @@ class DS9Regions(unittest.TestCase):
             ds9_image_positions(regions, (6, 10), fits.Header({"LTV1": -100.0}))
 
 
+class NearestNeighbour(unittest.TestCase):
+    def test_plain_tuples(self):
+        from sltools.catalog.table_matching import nearest_neighbour
+
+        near = nearest_neighbour([(21, 21), (0, 0)], [(5, 5), (20, 22), (1, 0)])
+        self.assertEqual([int(index) for index, _ in near], [1, 2])
+        np.testing.assert_allclose([distance for _, distance in near], [np.sqrt(2), 1])
+
+
 class CentroidToId(unittest.TestCase):
     def test_position_outside_the_image_has_no_object(self):
         from sltools.image.segmentation_ids import centroid2id
