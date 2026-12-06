@@ -1,14 +1,17 @@
 import csv
 import importlib
 import importlib.util
+import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 import numpy as np
+from astropy.io import fits
 
-from sltools.catalog.ascii_data import dict_to_csv
+from sltools.catalog.ascii_data import dict_to_csv, write_ds9cat
 
 
 def read_rows(path):
@@ -42,6 +45,72 @@ class Histbox(unittest.TestCase):
         fig = histbox(np.random.default_rng(0).normal(size=200))
         self.assertIsNotNone(fig)
 
+    def test_no_deprecated_matplotlib_api(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        from sltools.plot.distro import histbox
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", matplotlib.MatplotlibDeprecationWarning)
+            histbox(np.random.default_rng(0).normal(size=200))
+
+
+class ExtendTable(unittest.TestCase):
+    def test_keeps_rows_of_a_table_selected_from_another(self):
+        from sltools.catalog import fits_data
+
+        catalog = fits.BinTableHDU.from_columns([
+            fits.Column(name="NUMBER", format="J", array=[1, 2, 3])])
+        first = fits_data.select_entries(catalog, "NUMBER", 3)
+        second = fits_data.select_entries(catalog, "NUMBER", 1)
+        table = fits_data.extend_tbHDU(first, second)
+        self.assertEqual(list(table.data["NUMBER"]), [3, 1])
+
+
+class DictToTable(unittest.TestCase):
+    def test_text_entries_go_to_the_header(self):
+        from sltools.catalog import fits_data
+
+        table = fits_data.dict_to_tbHDU({"filename": "field.fits", "x": [1.0, 2.0]}, "tabela")
+        self.assertEqual(table.header["FILENAME"], "field.fits")
+        self.assertEqual(list(table.data["X"]), [1.0, 2.0])
+
+
+class ObjsReading(unittest.TestCase):
+    def test_correlate_tables_reads_rows_of_the_objects_at_the_centroids(self):
+        from sltools.pipelines.objs_reading import correlate_SEtables
+
+        segmentation = np.zeros((20, 30), dtype="i4")
+        segmentation[2:6, 3:8] = 1
+        segmentation[10:15, 20:25] = 2
+        catalog = fits.BinTableHDU.from_columns([
+            fits.Column(name="NUMBER", format="J", array=[1, 2]),
+            fits.Column(name="FLUX", format="D", array=[10.0, 20.0])])
+        with tempfile.TemporaryDirectory() as tmp:
+            image = str(Path(tmp) / "field.fits")
+            fits.writeto(image.replace(".fits", "_seg.fits"), segmentation)
+            catalog.writeto(image.replace(".fits", "_cat.fit"))
+            table = correlate_SEtables([image, image], [(22, 12), (4, 3)])
+        self.assertEqual(list(table.data["NUMBER"]), [2, 1])
+        self.assertEqual(list(table.data["FLUX"]), [20.0, 10.0])
+
+
+class TableMatching(unittest.TestCase):
+    def test_command_line_matches_region_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_ds9cat([10, 50, 90], [10, 50, 90], size=[5, 5, 5],
+                         outputfile=str(Path(tmp) / "check.reg"))
+            write_ds9cat([11, 52, 200], [10, 49, 200], size=[5, 5, 5],
+                         outputfile=str(Path(tmp) / "truth.reg"))
+            result = subprocess.run(
+                [sys.executable, "-m", "sltools.catalog.table_matching", "-r", "5",
+                 "-o", "matched", "check.reg", "truth.reg"],
+                cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            header = fits.getheader(Path(tmp) / "matched.fit", 1)
+            self.assertEqual((header["NTRUE"], header["NFALSE"]), (2, 1))
+            self.assertTrue((Path(tmp) / "matched.reg").exists())
+
 
 class LegacyImports(unittest.TestCase):
     def test_segmentation_pipelines_import(self):
@@ -67,3 +136,32 @@ class CrossSection(unittest.TestCase):
         ell = 0.4
         a, b = np.sqrt(1.0 / (1.0 - ell)), np.sqrt(1.0 - ell)
         self.assertAlmostEqual(cs.sigma(a, b, 0.1, 10.0) / 6.8990690337e-06, 1.0, delta=1e-9)
+
+
+@unittest.skipUnless(all(importlib.util.find_spec(m) for m in ("scipy", "matplotlib")),
+                     "requires scipy and matplotlib")
+class CrossSectionCommand(unittest.TestCase):
+    APPLICATIONS = str(Path(__file__).resolve().parents[1] / "aplicacoes")
+
+    def run_command(self, *args, cwd):
+        return subprocess.run([sys.executable, "-m", "inversao.pipelines.cross_section", *args],
+                              cwd=cwd, capture_output=True, text=True,
+                              env={**__import__("os").environ, "PYTHONPATH": self.APPLICATIONS})
+
+    def test_help_does_not_compute(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_command("--help", cwd=tmp)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("--npts", result.stdout)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_writes_the_three_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_command("--npts", "2", "--outdir", "saida", cwd=tmp)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for n in (1, 2, 3):
+                table = np.loadtxt(Path(tmp) / "saida" / f"cross_section{n}_e0.4.txt")
+                self.assertEqual(table.shape, (2, 2))
+                np.testing.assert_allclose(table[:, 0], [0.1, 0.15])
+            sigma = np.loadtxt(Path(tmp) / "saida" / "cross_section1_e0.4.txt")[0, 1]
+            self.assertAlmostEqual(sigma / 6.8990690337e-06, 1.0, delta=1e-9)

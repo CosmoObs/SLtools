@@ -94,7 +94,10 @@ def extend_tbHDU(tbhdu_A, tbhdu_B):
     
     new_tb = pyfits.BinTableHDU.from_columns(tbhdu_A.columns,nrows=Nrows);
     
+    # As colunas de uma tabela selecionada de outra podem apontar para a
+    # tabela original, então as linhas de A também são copiadas.
     for name in tbhdu_A.columns.names:
+        new_tb.data.field(name)[:Nrows_A] = tbhdu_A.data.field(name);
         new_tb.data.field(name)[Nrows_A:] = tbhdu_B.data.field(name);
     
     return new_tb;
@@ -329,7 +332,7 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     newtable.name = tbname;
     
     for _k in list(to_header.keys()):
-        newtable.header.update('hierarch'+str(_k), to_header[_k], 'Entry automatically added(not a list)');
+        newtable.header['HIERARCH ' + str(_k)] = (to_header[_k], 'Entry automatically added(not a list)');
 
     return newtable;
     

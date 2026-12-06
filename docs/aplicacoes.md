@@ -17,6 +17,12 @@ cd aplicacoes
 uv run --with scipy --with matplotlib python -m inversao.pipelines.inversion_stat --help
 ```
 
+O cálculo da seção de choque de halos NFW elípticos grava três tabelas, com a aproximação, o modelo exato e uma interpolação entre os dois:
+
+```bash
+uv run --with scipy --with matplotlib python -m inversao.pipelines.cross_section --ell 0.4 --kappa-s 0.1 0.15 --npts 21 --outdir secao_de_choque
+```
+
 `c_src/` traz as rotinas em C++ dos modelos, com `Makefile` próprio. Alguns pipelines precisam de arquivos de entrada no diretório atual (`moka` lê `moka.out`) ou de módulos que não estão no repositório (`redmapper` importa `sdss2image`).
 
 ## SOGRAS

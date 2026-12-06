@@ -72,5 +72,64 @@ class Segmentation(unittest.TestCase):
                 os.chdir(cwd)
 
 
+
+@unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
+class Image2Stamps(unittest.TestCase):
+    def run_command(self, tmp, *options):
+        star_field(Path(tmp) / "field.fits")
+        (Path(tmp) / "stamps.param").write_text("X_IMAGE\nY_IMAGE\nFLUX_AUTO\n")
+        result = subprocess.run([sys.executable, "-m", "sltools.pipelines.image2stamps",
+                                 "-p", "stamps.param", "--outdir", "out", *options, "field.fits"],
+                                cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        segmentation = fits.getdata(next(Path(tmp).rglob("*_seg.fits")))
+        return sorted((Path(tmp) / "out").glob("pstamp_*.fits")), segmentation
+
+    def assert_stamp_matches(self, stamp, segmentation):
+        number = int(stamp.stem.split("_")[-1])
+        self.assertEqual(np.count_nonzero(fits.getdata(stamp)), np.count_nonzero(segmentation == number))
+
+    def test_writes_one_stamp_per_object(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stamps, segmentation = self.run_command(tmp)
+            self.assertEqual(len(stamps), segmentation.max())
+            self.assertGreaterEqual(len(stamps), 3)
+            for stamp in stamps:
+                self.assert_stamp_matches(stamp, segmentation)
+
+    def test_reads_sextractor_options_from_config_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "se.ini").write_text("[default]\nDETECT_THRESH = 5\nFILTER = N\n")
+            stamps, segmentation = self.run_command(tmp, "-c", "se.ini")
+            self.assertEqual(len(stamps), 3)
+            for stamp in stamps:
+                self.assert_stamp_matches(stamp, segmentation)
+
+    def test_run_returns_stamps_of_the_objects_at_the_centroids(self):
+        from sltools.pipelines import image2stamps
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                star_field("field.fits")
+                out = image2stamps.run("field.fits", centroids=[(60, 50), (5, 5)],
+                                       params=["X_IMAGE"], args={"DETECT_THRESH": "5", "FILTER": "N"})
+                segmentation = fits.getdata("field_seg.fits")
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(list(out["IDs"]), [segmentation[50, 60], 0])
+        self.assertEqual(np.count_nonzero(out["images"][0]),
+                         np.count_nonzero(segmentation == segmentation[50, 60]))
+        self.assertIsNone(out["images"][1])
+
+    def test_picks_the_object_at_the_given_position(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stamps, segmentation = self.run_command(tmp, "--xo", "60", "--yo", "50")
+            self.assertEqual(len(stamps), 1)
+            self.assertEqual(int(stamps[0].stem.split("_")[-1]), segmentation[50, 60])
+            self.assert_stamp_matches(stamps[0], segmentation)
+
+
 if __name__ == "__main__":
     unittest.main()

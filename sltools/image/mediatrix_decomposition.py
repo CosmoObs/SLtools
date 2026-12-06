@@ -22,7 +22,6 @@ from astropy.io.fits import getdata
 from sltools.geometry.elementary_geometry import define_perpendicular_bisector, get_distance_from_line_to_point, two_points_to_line,three_points_to_circle
 from . import imcp
 import time
-import aplpy
 import numpy
 import astropy.io.fits as pyfits
 
@@ -633,7 +632,7 @@ def plot_mediatrix(mediatrix_data,image_name,_id, keydots=False, colors= {'objec
     image_seg,hdr = getdata(image_segname, header = True )
     image_obj,hdr = getdata(image_objname, header = True )
 
-    image_ps,hdr=imcp.segstamp(segimg=image_seg, objID=_id, objimg=image_obj, hdr=hdr, increase=2, relative_increase=True, connected=False)
+    image_ps,hdr=imcp.segstamp(segimg=image_seg, id=int(_id), objimg=image_obj, hdr=hdr, increase=2, relative_increase=True, connected=False)
 
     pixels=where(image_ps>0) 
     A = subplot(111)
@@ -714,6 +713,8 @@ def plot_mediatrixapl(image_name,_id='', keydots=False,circle=True, save=True, o
      <bool>
          
     """
+    import aplpy  # só esta função usa o aplpy
+
     opt={'increase': 2, 'relative_increase': True,'connected': False,'object_centered':True, 'out_type':'cutout', 'vmin':0 , 'invert':True ,'out_title': 'Mediatrix Decomposition', 'keys_color': "r" ,'alpha': 1 ,'max_level': 1000, 'near_distance': sqrt(2)/2, 'max_level': 1000, 'method':"brightest"}
     opt.update(args)
     
@@ -740,7 +741,7 @@ def plot_mediatrixapl(image_name,_id='', keydots=False,circle=True, save=True, o
             image_objname=image_name.replace(".fits","")+"_obj.fits"
             image_seg,hdr = getdata(image_segname, header = True )
             image_obj,hdr = getdata(image_objname, header = True )
-            image_ps,hdr=imcp.segstamp(segimg=image_seg, objID=_id, objimg=image_obj, hdr=hdr, increase=opt['increase'], relative_increase=opt['relative_increase'], connected=opt['connected'], obj_centered=opt['object_centered'])
+            image_ps,hdr=imcp.segstamp(segimg=image_seg, id=int(_id), objimg=image_obj, hdr=hdr, increase=opt['increase'], relative_increase=opt['relative_increase'], connected=opt['connected'], centered=opt['object_centered'])
     else:
         image_ps=image_name.copy()
         if out_image=='':
@@ -1134,9 +1135,9 @@ def choose_near_point(theta,c,object_pixels,image,method,near_distance):
                 chosenY=chosenAuxY
             
     elif method=='medium':
-        i,j=get_extrema_2loops( nearX, nearY, 0 )
-        chosenX=float(nearX[i]+nearX[j])/2.
-        chosenY=float(nearY[i]+nearY[j])/2.
+        i,j=get_extrema_2loops( nearXs, nearYs, 0 )
+        chosenX=float(nearXs[i]+nearXs[j])/2.
+        chosenY=float(nearYs[i]+nearYs[j])/2.
         FlagErr=0
     else:
         FlagErr=1
@@ -1192,9 +1193,9 @@ def choose_near_point_c(theta,c,object_pixels,image,method,near_distance):
                 chosenY=chosenAuxY
             
     elif method=='medium':
-        i,j=get_extrema_2loops( nearX, nearY, 0 )
-        chosenX=float(nearX[i]+nearX[j])/2.
-        chosenY=float(nearY[i]+nearY[j])/2.
+        i,j=get_extrema_2loops( nearXs, nearYs, 0 )
+        chosenX=float(nearXs[i]+nearXs[j])/2.
+        chosenY=float(nearYs[i]+nearYs[j])/2.
         FlagErr=0
     else:
         FlagErr=1

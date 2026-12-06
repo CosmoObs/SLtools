@@ -6,7 +6,9 @@
 Package to compute the NFW cross section'
 """
 
+import argparse
 import math
+import os
 
 from inversao import radial_models as rm
 from inversao import elliptical_models as em
@@ -215,64 +217,43 @@ def plot_constant_distortion():
     print(comp_lens_exact.sigma(tst['a'], tst['b'],  tst['kappa_s'], 10.0))
 
 ################################################################################
-def cross_section_computation():
-    ell = 0.4
+def cross_section_computation(ell=0.4, kappa_s=(0.1, 0.15), npts=21, r_lambda=10.0,
+                              outdir='.'):
+    """
+    Write the NFW cross section as a function of kappa_s to three tables.
+
+    cross_section1 uses the approximation of cross_section_sep, cross_section3
+    the exact NFW lens and cross_section2 a linear interpolation between the
+    two. Each line holds kappa_s and the cross section.
+    """
     a = math.sqrt(1.0/(1.0 - ell))
     b = math.sqrt(1.0 - ell)
 
-    tst = {'x1' : 0.3, 'x2' : 0.2, \
-            'radial' : 0.36055512754639896, 'theta': 0.5880026035475676, \
-            'u' : 0.5, 'a' : a, 'b' : b, 'u' : 0.5, \
-            'kappa_s' : 0.1}
-
-    lens_apro_num = em.KappaGammaEll( rm.EnfwAprox() )
     lens_exact =    em.KappaGammaEll( rm.NfwLens()   )
-
-    comp_aprox_num  = em.LensComputation(lens_apro_num)
     comp_lens_exact = em.LensComputation(lens_exact)
 
-    r_lambda = 10.0
     # Um conflito de merge de 2012 (commit 165b1c6) ficou versionado aqui. Mantido o lado HEAD;
     # a outra versão usava npts = 41, np.linspace(0.078, 0.15, npts) e
     # np.linspace(0.5, 1.0, npts). Confirme os valores antes de reutilizar.
-    npts = 21
-    kappa_s_vec = thetha_vec = np.linspace(0.1, 0.15, npts)
-    kappa_s_vec2 = thetha_vec = np.linspace(0.06, 0.1, npts)
+    kappa_s_vec = np.linspace(kappa_s[0], kappa_s[1], npts)
 
-    file_out1 = open('cross_section1_e' + str(ell) + '.txt', 'w')
-    #for ks in kappa_s_vec2:
-    #    sigma1 = cs.sigma(a, b, ks, r_lambda)
+    os.makedirs(outdir, exist_ok=True)
+    names = [os.path.join(outdir, 'cross_section%d_e%s.txt' % (n, ell)) for n in (1, 2, 3)]
+    with open(names[0], 'w') as file_out1, open(names[1], 'w') as file_out2, \
+            open(names[2], 'w') as file_out3:
+        for ks in kappa_s_vec:
+            sigma1 = cs.sigma(a, b, ks, r_lambda)
+            sigma3 = comp_lens_exact.sigma(a, b, ks, r_lambda)
+            sigma2 = ((ks - 0.07)*sigma3 + (0.12-ks)*sigma1)/0.05
+            #\frac{(ks-0.07)*sigma_{num}+(0.12-ks)*sigma_{approx}}{0.05}
 
-    #    out_str = str('%.10e' % ks) + ' ' + \
-    #              str('%.10e' % sigma1) + '\n'
-    #    print out_str
-    #    file_out1.write( out_str )
+            for file_out, sigma in ((file_out1, sigma1), (file_out2, sigma2),
+                                    (file_out3, sigma3)):
+                out_str = str('%.10e' % ks) + ' ' + str('%.10e' % sigma) + '\n'
+                print(out_str)
+                file_out.write(out_str)
 
-    file_out2 = open('cross_section2_e' + str(ell) + '.txt', 'w')
-    file_out3 = open('cross_section3_e' + str(ell) + '.txt', 'w')
-    for ks in kappa_s_vec:
-        sigma1 = cs.sigma(a, b, ks, r_lambda)
-        #sigma2 = comp_aprox_num.sigma(a, b, ks, r_lambda)
-        sigma3 = comp_lens_exact.sigma(a, b, ks, r_lambda)
-        sigma2 = ((ks - 0.07)*sigma3 + (0.12-ks)*sigma1)/0.05
-        #\frac{(ks-0.07)*sigma_{num}+(0.12-ks)*sigma_{approx}}{0.05}
-
-        out_str = str('%.10e' % ks) + ' ' + \
-                  str('%.10e' % sigma1) + '\n'
-        print(out_str)
-        file_out1.write( out_str )
-
-        out_str = str('%.10e' % ks) + ' ' + \
-                  str('%.10e' % sigma2) + '\n'
-        print(out_str)
-        file_out2.write( out_str )
-
-        out_str = str('%.10e' % ks) + ' ' + \
-                  str('%.10e' % sigma3) + '\n'
-        print(out_str)
-        file_out3.write( out_str )
-
-    #file_out.close()
+    return names
 ################################################################################
 def compare_habib():
     file_habib = 'sigma_pnfw_c-e0.dat'
@@ -452,29 +433,24 @@ def func_test(x, a, b, c):
     return a*x + b * c*x**2
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(
+        description='Compute the NFW cross section as a function of kappa_s and '
+                    'write it to cross_section{1,2,3}_e<ell>.txt.')
+    parser.add_argument('--ell', type=float, default=0.4, help='ellipticity [0.4]')
+    parser.add_argument('--kappa-s', type=float, nargs=2, default=(0.1, 0.15),
+                        metavar=('MIN', 'MAX'), help='kappa_s range [0.1 0.15]')
+    parser.add_argument('--npts', type=int, default=21, help='number of kappa_s values [21]')
+    parser.add_argument('--r-lambda', type=float, default=10.0,
+                        help='length-to-width threshold of the arcs [10]')
+    parser.add_argument('--outdir', default='.', help='output directory [.]')
+    opts = parser.parse_args()
+
     print('---------------------------------------')
     print('Module to compute the NFW cross section')
     print('---------------------------------------')
+    cross_section_computation(opts.ell, opts.kappa_s, opts.npts, opts.r_lambda, opts.outdir)
 
-    
-    #plot_critical_lines()
-    #plot_constant_distortion()
-    cross_section_computation()
-    #compare_habib()
-    #test_PotentialDerivatives()
-    #plot_magnifications_thetafix()
-
-    #compare2('2')
-    #compare2('4')
-    #compare2('6')
-    #compare2('8')
-
-    #compare('01')
-    #compare('02')
-    #compare('03')
-    #compare('04')
-    #compare('05')
-    #compare('06')
-    #compare('07')
-    #compare('08')
-    
+    # Other analyses of this module, called by hand:
+    # plot_critical_lines(), plot_constant_distortion(), compare_habib(),
+    # test_PotentialDerivatives(), plot_magnifications_thetafix(),
+    # compare('01'...'08'), compare2('2'...'8')

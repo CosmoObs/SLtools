@@ -4,6 +4,7 @@
 # Example boxplot code
 #
 
+import inspect;
 from matplotlib import pyplot as plt;
 import numpy as np;
 import math;
@@ -124,7 +125,11 @@ def histbox(data,nbins=None,outliers=True,legend=None,xlabel="X",ylabel="Normed 
     fig,(ax1,ax2) = plt.subplots(2,1,sharex=True);
 
     # BOXPLOT
-    bpD = ax1.boxplot(data,vert=0,sym='*',patch_artist=True,notch=1)#,positions=bp_positions[:-1],bootstrap=None);
+    # 'orientation' substitui 'vert' a partir do Matplotlib 3.10.
+    if 'orientation' in inspect.signature(ax1.boxplot).parameters:
+        bpD = ax1.boxplot(data,orientation='horizontal',sym='*',patch_artist=True,notch=1)
+    else:
+        bpD = ax1.boxplot(data,vert=False,sym='*',patch_artist=True,notch=1)
     _box = bpD['boxes'];
     _med = bpD['medians'];
     _cap = bpD['caps'];

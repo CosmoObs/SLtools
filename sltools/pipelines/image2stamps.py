@@ -13,6 +13,9 @@ from sltools.io import *;
 from sltools.image import sextractor,imcp;
 from sltools.string import *;
 from sltools.catalog import fits_data as fts;
+from sltools.image import segmentation_ids as segobjs;
+from sltools.io import config_parser as cp;
+from sltools.string import regexp;
 from sltools.catalog import ascii_data as asc;
 from sltools.io.check_dependencies import check_deps
 
@@ -122,6 +125,26 @@ def _file_2_arrays(fits_image, use_header, params, args, preset):
 # ---
 
 # =======================================================================================
+def _with_number(params):
+    """Copy of 'params' with NUMBER, which the stamps need."""
+    params = list(params);
+    if 'NUMBER' not in params:
+        params.append('NUMBER');
+    return params;
+
+
+def _stamps(segimg, objimg, header, objIDs, increase):
+    """Stamp of each object in 'objIDs', with only that object's pixels."""
+    objs = [];
+    hdrs = [];
+    for _id in objIDs:
+        stamp, hdr = imcp.segstamp(segimg, int(_id), objimg=objimg, hdr=header,
+                                   increase=increase, relative_increase=True);
+        objs.append(stamp);
+        hdrs.append(hdr);
+    return objs, hdrs;
+
+
 def readout_objs(filename, params=[], args={}, use_header=True, increase=0, preset=''):
     """
     Function to run SExtractor for objects identification and creates poststamp images.
@@ -159,9 +182,9 @@ def readout_objs(filename, params=[], args={}, use_header=True, increase=0, pres
     
     """
 
-    filename = fits_image;
+    fits_image = filename;
 
-    params.append('NUMBER');
+    params = _with_number(params);
 
     # Deal with fits files and SExtracting the image..
     out = _file_2_arrays(fits_image, use_header, params, args, preset);
@@ -192,7 +215,7 @@ def readout_objs(filename, params=[], args={}, use_header=True, increase=0, pres
     ## objects_IDfy return a list of arrays; result from the objIDs objects located in seg image merged with obj image.
     # So, each object in objIDs is returned (also inside a/the list) as array with their corresponding pixels..
     #
-    objs, hdrs = imcp.sextamp( segimg, objimg, header, increase=increase, relative_increase=True, objIDs=objIDs );
+    objs, hdrs = _stamps(segimg, objimg, header, objIDs, increase);
 
 
     return ({'IDs' : objIDs, 'images' : objs, 'headers' : hdrs});
@@ -239,7 +262,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
     
     """
 
-    params.append('NUMBER');
+    params = _with_number(params);
 
     # Deal with fits files and SExtracting the image..
     out = _file_2_arrays(fits_image, use_header, params, args, preset);
@@ -252,7 +275,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
 
 
     # Is there an identified object on given (xo,yo) point?..
-    objid = segimg[yo,xo];
+    objid = segimg[int(yo),int(xo)];
     if ( objid != 0 ):
         pass;
     else:
@@ -263,7 +286,7 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
     ## objects_IDfy return a list of arrays; result from the objIDs objects located in seg image merged with obj image.
     # So, each object in objIDs is returned (also inside a/the list) as array with their corresponding pixels..
     #
-    objs, hdrs = imcp.sextamp( segimg, objimg, header, increase=increase, relative_increase=True, objIDs=[objid] );
+    objs, hdrs = _stamps(segimg, objimg, header, [objid], increase);
     #objout = objs[0];
     #hdrout = hdrs[0];
 
@@ -273,38 +296,28 @@ def pickout_obj(fits_image, xo, yo, params=[], args={}, use_header=True, increas
 # ---
 
 def run(filename, centroids=[], objIDs=[], params=[], args={}, preset='', use_header=True, increase=0):
-    """ """
-    
-    params.append('NUMBER');
+    """Segment 'filename' with SExtractor and return stamps of the chosen objects.
 
-    # Run sextractor over 'imagename' and take/open their outputs..
-    #
-    Dsex = se.run_segobj(imagename, params=PARAMS, preset=preset);
-    if not Dsex:
+    The objects are those at 'centroids' (x, y), or those in 'objIDs', or all
+    objects in the catalog. Returns the same dictionary as readout_objs; an ID
+    of 0 (no object at the centroid) gets None as image and header.
+    """
+    out = _file_2_arrays(filename, use_header, _with_number(params), args, preset);
+    if not out:
         print("Error: SE's run raised an error. Finishing this thing...", file=sys.stderr);
-        sys.exit(1);
-    
-    # Open the output from Sextractor run, images and catalog..
-    #
-    header = pyfits.getheader(imagename);
-    objimg = pyfits.getdata(Dsex['OBJECTS']);
-    segimg = pyfits.getdata(Dsex['SEGMENTATION']);
-    tbhdu  = fts.open_catalog(Dsex['CATALOG'])[1];
+        return (False);
+    objimg, segimg, header, tbhdu = out;
 
-    # Detect objects corresponding to given centroids..
-    #
-    if centroids != []:
-        objIDs = [ segobjs.centroid2ID(segimg,o_o) for o_o in centroids ];
+    if len(centroids):
+        objIDs = [ segobjs.centroid2id(segimg,o_o) for o_o in centroids ];
 
-    if objIDs == []:
+    if len(objIDs) == 0:
         objIDs = tbhdu.data.field('NUMBER');
 
-    if ( len(objIDs) == 0 ):
+    if len(objIDs) == 0:
         print("Nothing to be done. No objects were identified neither points(& IDs) were given.", file=sys.stdout);
         return (None);
 
-    # Each object in objIDs is returned (also inside a/the list) as array with their corresponding pixels..
-    #
     objs = [];
     hdrs = [];
     for _id in objIDs:
@@ -312,9 +325,9 @@ def run(filename, centroids=[], objIDs=[], params=[], args={}, preset='', use_he
             objs.append(None);
             hdrs.append(None);
             continue;
-        _otmp, _htmp = imcp.segstamp( segimg, objimg, header, increase, relative_increase=True, objID=_id );
-        objs.append(_otmp);
-        hdrs.append(_htmp);
+        _otmp, _htmp = _stamps(segimg, objimg, header, [_id], increase);
+        objs.extend(_otmp);
+        hdrs.extend(_htmp);
 
     return {'IDs' : objIDs, 'images' : objs, 'headers' : hdrs};
 
@@ -369,8 +382,8 @@ if __name__ == "__main__" :
     paramsfile = opts.params;
     use_header = opts.use_header;
     increase   = opts.incr;
-    xc = opts.xo;
-    yc = opts.yo;
+    xc = int(float(opts.xo));
+    yc = int(float(opts.yo));
     dir_name   = opts.dir_name;
     out_name   = opts.file_name;
     instrument = opts.preset;
@@ -391,9 +404,11 @@ if __name__ == "__main__" :
         # Try to read it:
         #
         try:
-            config = cp.read_config(configfile, 'default');
-            if ( config == {} ):
+            config = cp.read_ini(configfile, 'default');
+            if ( config.get('default', {}) == {} ):
                 raise ValueError;
+            # configparser devolve as chaves em minúsculas; o SExtractor usa maiúsculas.
+            config = {'default' : {key.upper(): value for key, value in config['default'].items()}};
         except:
             print("Error: Check your config file. Remember to place SE's options below [default] section.", file=sys.stderr);
             sys.exit(2);
@@ -430,9 +445,9 @@ if __name__ == "__main__" :
     # The output is a list of image arrays (numpy) with identified objects on them.
     #
     if ( xc != 0 and yc != 0 ):
-        outdic = pickout_obj( owd+fits_image, xo=xc, yo=yc, params=params, args=config['default'], header=use_header, increase=float(increase), preset=instrument );
+        outdic = pickout_obj( owd+fits_image, xo=xc, yo=yc, params=params, args=config['default'], use_header=use_header, increase=float(increase), preset=instrument );
     else:
-        outdic = readout_objs( owd+fits_image, params, config['default'], header=use_header, increase=float(increase), preset=instrument );
+        outdic = readout_objs( owd+fits_image, params, config['default'], use_header=use_header, increase=float(increase), preset=instrument );
 
     if ( outdic == False ):
         print("Finished.", file=sys.stderr);

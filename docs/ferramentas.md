@@ -18,8 +18,8 @@ Os cinco primeiros comandos são instalados pelo `uv sync` e rodam com `uv run -
 | `segobj2pstamp` | Extrai o selo de um objeto a partir da imagem de objetos e da segmentação | Testado com SExtractor real |
 | `imcp` | Recorta uma imagem FITS em pixels ou graus e atualiza o WCS do recorte | Testado (função `cutout`) |
 | `sltools.pipelines.catalog2ds9region` | Gera regiões DS9 a partir de catálogos | Executa |
-| `sltools.catalog.table_matching` | Associa tabelas por posição | Só como biblioteca: a interface de linha de comando está desativada no código, dentro de uma string |
-| `sltools.pipelines.image2stamps` | Recorta objetos em lote | Executa; exige SExtractor no `PATH` |
+| `sltools.catalog.table_matching` | Associa por posição duas listas de regiões DS9 e grava a tabela (`.fit`) e as regiões associadas (`.reg`) | Testado |
+| `sltools.pipelines.image2stamps` | Segmenta a imagem com SExtractor e grava um selo por objeto, ou só o do objeto em `--xo --yo` | Testado com SExtractor real |
 | `sltools.pipelines.eyescan` | Gera selos para inspeção visual | Executa |
 | `sltools.pipelines.finders.horesh`, `lenzen` | Detectores de arcos | Executa |
 | `sltools.pipelines.ds92stamps`, `finders.compare_ImagevsStamps` | Selos a partir de regiões DS9 | Executa |

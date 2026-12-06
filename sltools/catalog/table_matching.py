@@ -250,7 +250,6 @@ def run_ds9(filename_A, filename_B, radius=1):
     
     return run(tbhdu_check,tbhdu_truth,radius);
 
-"""
 # ==========================
 # Shell interface
 # 
@@ -274,7 +273,7 @@ if __name__ == '__main__' :
                         
     (opts,args) = parser.parse_args();
 
-    radius = opts.radius;
+    radius = float(opts.radius);
     outfilename = opts.filename;
     write_ds9reg = opts.write_ds9reg;
 
@@ -316,10 +315,9 @@ if __name__ == '__main__' :
 
         ascii_data.write_ds9cat(x, y, size, marker, color, outputfile=outfilename+'.reg')
 
-    print >> sys.stdout, "Done.";
+    print("Done.")
     sys.exit(0);
 
-"""
 # ========
 # \endcond
 # ========
