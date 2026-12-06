@@ -45,6 +45,23 @@ class Histbox(unittest.TestCase):
         fig = histbox(np.random.default_rng(0).normal(size=200))
         self.assertIsNotNone(fig)
 
+    def test_default_bins_between_the_limits(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        from sltools.plot.distro import histbox
+
+        # Com 1000 pontos a regra de Scott dá cerca de 20 bins, entre os limites 10 e 100.
+        fig = histbox(np.random.default_rng(0).normal(size=1000))
+        self.assertEqual(len(fig.axes[1].patches), 20)
+
+    def test_default_bins_for_constant_data(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        from sltools.plot.distro import histbox
+
+        fig = histbox(np.full(50, 3.0))
+        self.assertEqual(len(fig.axes[1].patches), 10)
+
     def test_no_deprecated_matplotlib_api(self):
         import matplotlib
         matplotlib.use("Agg")

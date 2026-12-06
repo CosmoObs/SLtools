@@ -117,8 +117,9 @@ def histbox(data,nbins=None,outliers=True,legend=None,xlabel="X",ylabel="Normed 
         _w = binswidth(_dat.ravel());
         _min = _dat.ravel().min();
         _max = _dat.ravel().max();
-        nbins = (_max-_min)/_w;
-        nbins = min(100,max(10,nbins));
+        # Dados constantes têm largura nula; ficam com o mínimo de 10 bins.
+        nbins = (_max-_min)/_w if _w > 0 else 10;
+        nbins = int(round(min(100,max(10,nbins))));
         del _dat,_w,_min,_max;
         
     # Initialize the plot environment:
