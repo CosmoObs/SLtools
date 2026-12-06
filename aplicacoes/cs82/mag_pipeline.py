@@ -50,14 +50,59 @@ from scipy import optimize
 import collections
 import glob
 import astropy.io.fits as pyfits
+import matplotlib.pyplot as pl
 
-import fit_mag as fmg
+import ldac
+import maglimit as ml
 from sltools.catalog import fits_data as fd
 from sltools.coordinate import wcs_conversion as wcscv
 from sltools.image import header_funcs as hdrf
 from sltools.io import io_addons as ioadd
 
 # =================================================================================================================
+
+
+def get_tile_name(input_file):
+    """
+    Get the CS82 tile name from the input file name.
+
+    Given 'path/to/S82p10p_y.V2.7A.cat', returns 'S82p10p': the file name
+    up to '_y'.
+    """
+
+    input_name = os.path.basename(input_file)
+    return input_name[0:input_name.index('_y')]
+
+
+def make_plot_mag_pipe(counts_data, tile_name, folder_path, fit_params, m_inf, m_sup, mag_lim, bin_size, gal_cut, S2N_cut, stell_idx, plot_inf, plot_sup):
+    """
+    Make a check plot of the limiting magnitude procedure.
+
+    counts_data has the format of maglimit.create_counts_data:
+    [bin centers, counts, Poisson errors].
+    """
+
+    pl.figure(figsize=(15,10))
+    ax=pl.subplot(1,1,1)
+    ax.set_yscale("log", nonpositive='mask')
+
+    pl.errorbar(counts_data[0], counts_data[1], counts_data[2], color='g', ecolor='k', fmt='-', elinewidth=0.5)
+
+    fit_x = np.arange(m_inf, counts_data[0].max(), 0.01)
+    fit_y = ml.counts_model(fit_x, fit_params[0], fit_params[1])
+    pl.plot(fit_x, fit_y, 'r', lw=1, label='A='+str('%.3e' % float(fit_params[0]))+', b='+str('%.3f' % float(fit_params[1]))+' - ($mag_{inf}$'+'= '+str(m_inf)+', $mag_{sup}$'+'= '+str(m_sup)+') - '+'$m_{comp}$'+'= '+str(mag_lim)+' , bin='+str(bin_size)+' , S/N>='+str(S2N_cut)+' , CLASS_STAR >(<)'+str(stell_idx))
+    pl.axvline(x=mag_lim, color='k',ls='--')
+
+    pl.xlim(plot_inf, plot_sup)
+    pl.ylim(top=counts_data[1].max()*1.1)
+    pl.legend(loc='best')
+    pl.xlabel('mag', fontsize=25)
+    pl.ylabel('N', fontsize=25)
+
+    kind = '_gal' if gal_cut else '_star'
+    pl.title(tile_name + kind, fontsize=25)
+    pl.savefig(folder_path + '/Plots/'+ tile_name + kind + '_bins_'+ str(bin_size) + '_S2N_'+ str(int(S2N_cut)) + '_stell_'+ str(stell_idx) + '.png')
+    pl.close()
 
 
 def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cut, flag_cut, mag99, S2N_cut, stell_idx, plot_inf, plot_sup):
@@ -67,8 +112,8 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
 
     This function performs specified cuts to the catalogue, proceeds to bin 
     the data and then fit it to an analytical (number count) x (magnitude)
-    function. A difference of more than 10% between the data and the fit
-    defines the limiting magnitude. This value and several other catalogue
+    function (maglimit.py). The limiting magnitude is the faintest bin whose
+    counts are still at least 90% of the fit. This value and several other catalogue
     properties are returned as a list of strings. Additionally, a check plot
     of the fitting procedure is saved to folder_path.
 
@@ -119,7 +164,7 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
 
     header_info = ['CRVAL1','CRVAL2','SEEING','TEXPTIME','SEXBKGND','SEXBKDEV','MAGZP','MAGZPERR']
 
-    if fmg.check_if_ldac(hdulist):
+    if ldac.check_if_ldac(hdulist):
 
         hdudata = hdulist[2].data
 
@@ -127,16 +172,16 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
     
         hdulist_string = hdulist[1].data[0][0]
 
-        tile_ra = fmg.get_entry_ldac_header(hdulist_string, header_info[0])
-        tile_dec = fmg.get_entry_ldac_header(hdulist_string,header_info[1])
-        tile_seeing = fmg.get_entry_ldac_header(hdulist_string,header_info[2])
-        tile_texptime = fmg.get_entry_ldac_header(hdulist_string,header_info[3])
-        tile_bkgnd = fmg.get_entry_ldac_header(hdulist_string,header_info[4])
-        tile_bkgrms = fmg.get_entry_ldac_header(hdulist_string,header_info[5])
-        tile_magzp = fmg.get_entry_ldac_header(hdulist_string,header_info[6])
-        tile_magzperr = fmg.get_entry_ldac_header(hdulist_string,header_info[7])
+        tile_ra = ldac.get_entry_ldac_header(hdulist_string, header_info[0])
+        tile_dec = ldac.get_entry_ldac_header(hdulist_string,header_info[1])
+        tile_seeing = ldac.get_entry_ldac_header(hdulist_string,header_info[2])
+        tile_texptime = ldac.get_entry_ldac_header(hdulist_string,header_info[3])
+        tile_bkgnd = ldac.get_entry_ldac_header(hdulist_string,header_info[4])
+        tile_bkgrms = ldac.get_entry_ldac_header(hdulist_string,header_info[5])
+        tile_magzp = ldac.get_entry_ldac_header(hdulist_string,header_info[6])
+        tile_magzperr = ldac.get_entry_ldac_header(hdulist_string,header_info[7])
     
-        tile_name = fmg.get_tile_name(input_file)
+        tile_name = get_tile_name(input_file)
 
     
     else:
@@ -154,9 +199,8 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
             if hdulist[0].header.get(header_info[i]) == None:
                 print("The field "+header_info[i]+ " wasn't found in the header. 'None' will be taken as its value.")
 
-        tile_ra = header_vals[0]
-        tile_dec = header_vals[1]
-        tile_seeing = header_vals[2]
+        (tile_ra, tile_dec, tile_seeing, tile_texptime, tile_bkgnd,
+         tile_bkgrms, tile_magzp, tile_magzperr) = header_vals
         tile_name = 'full'
 
 
@@ -230,38 +274,19 @@ def mag_pipeline(input_file, field_names, folder_path, mag_inf, bin_size, gal_cu
     objs.append(len(magdata[stell_mask & mag99_mask & S2N_mask & flag_mask]))
 
  
-    # Bin and cut the data
- 
-    binned_data = fmg.make_histogram(data, bin_size)
+    # Fit the number counts and get the limiting magnitude (maglimit.py):
+    # faintest bin whose counts are still at least 90% of the fitted model.
+    # The fit goes from mag_inf to one magnitude below the counts peak.
 
-    binned_data = fmg.cut_unpopulated_bins(binned_data, 10) # Attention! Hard-coded value for the minimum number of counts for keeping bins 
+    mag_lim, a_fit, b_fit, mag_inf, mag_sup = ml.get_mag_limit_counts(
+        data, bin_size, minf=mag_inf, comp_limit=0.9)
+    fit_params = [a_fit, b_fit]
 
-    mag_sup = fmg.find_mag_sup(binned_data)
-
-    cut_data = fmg.cut_mag_data(binned_data, mag_inf, mag_sup)
-
-
-    # Perform fit
-
-    a0 = 0; b0 = 0.3;  # Attention! Hard-coded initial parameter values for the fit
-
-    fit_params = fmg.fit_mag_data(cut_data, a0, b0)
-
-
-    # Get limit magnitude
-
-    cut_inf_data = fmg.cut_mag_data(binned_data, mag_sup, 99)
-
-    mag_lim = fmg.find_mag_lim(cut_inf_data, fit_params, bin_size)
-
-    
     # Make the plots and save them to a given folder
-    
+
     ioadd.create_folder(folder_path + '/Plots/')
+    make_plot_mag_pipe(ml.create_counts_data(data, bin_size), tile_name, folder_path, fit_params, mag_inf, mag_sup, mag_lim, bin_size, gal_cut, S2N_cut, stell_idx, plot_inf, plot_sup)
 
-    fmg.make_plot_mag_pipe(binned_data, tile_name, folder_path, fit_params, mag_inf, mag_sup, mag_lim, bin_size, gal_cut, S2N_cut, stell_idx, plot_inf, plot_sup)
-
-    
     # Return results of the fit
     
     return [tile_name, str(tile_ra), str(tile_dec), str(tile_seeing), str(tile_texptime), str(tile_bkgnd), str(tile_bkgrms), str(tile_magzp), str(tile_magzperr), str(fit_params[0]), str(fit_params[1]), str(mag_inf), str(mag_sup), str(mag_lim), str(objs[0]), str(objs[1]), str(objs[2]), str(objs[3]), str(objs[4]/objs[3])]

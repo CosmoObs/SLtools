@@ -22,7 +22,7 @@ from sltools.io import io_addons as ioadd
 from sltools.plot import plot_templates as pltemp
 from sltools.statistics import data_statistics as dstat
 import morpho_comparisons as mcomp
-import fit_mag as fm
+import ldac
 
 plot_formats = ['+', '+', '+', '+', '+', '+', '+', '+', '+', '+', '+', '+']
 plot_colors = ['y', 'c', 'm', 'b', 'g', 'r', 'k', 'y', 'c', 'm', 'b', 'g']
@@ -40,7 +40,7 @@ def main(cat_A, cat_B, output_folder, plots, matching, multiple, radius,
 
    # Test if they are LDAC and get table data accordingly
 
-    if fm.check_if_ldac(hdulist_A):
+    if ldac.check_if_ldac(hdulist_A):
 
         tbhdu_A = hdulist_A[2]
 
@@ -49,7 +49,7 @@ def main(cat_A, cat_B, output_folder, plots, matching, multiple, radius,
         tbhdu_A = hdulist_A[1]
 
 
-    if fm.check_if_ldac(hdulist_B):
+    if ldac.check_if_ldac(hdulist_B):
 
         tbhdu_B = hdulist_B[2]
 
