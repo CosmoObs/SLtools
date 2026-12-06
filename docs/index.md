@@ -19,6 +19,7 @@ O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy nas versões do `uv.l
 
 | Para | Leia |
 | --- | --- |
+| Ver o tratamento completo de uma imagem real, do recorte à PSF | [Exemplo com imagem real](guias/slcomp.md) |
 | Aplicar máscara a uma imagem ou converter pixel ↔ céu | [Imagens FITS e WCS](guias/fits-wcs.md) |
 | Modelar a PSF de uma imagem | [PSFEx](guias/psfex.md) |
 | Calcular concentração e parâmetros de lente NFW | [Modelos NFW](guias/nfw.md) |

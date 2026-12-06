@@ -33,7 +33,7 @@ O `uv sync` cria `.venv/` com Python 3.12, Astropy e NumPy e instala `sltools` e
 
 `aplicacoes/` guarda projetos de pesquisa que usam a biblioteca: Rings2Cosmo (inferência cosmológica com lentes fortes e dispersão de velocidades), inversão de lentes com Lenstool e Gravlens, SOGRAS, CS82 e o método perturbativo para arcos. Cada um está descrito em [Aplicações](https://cosmoobs.github.io/SLtools/aplicacoes/).
 
-Exemplos de uso estão nos [guias](https://cosmoobs.github.io/SLtools/guias/fits-wcs/) e a lista completa de comandos e pacotes em [Ferramentas](https://cosmoobs.github.io/SLtools/ferramentas/).
+Exemplos de uso estão nos [guias](https://cosmoobs.github.io/SLtools/guias/fits-wcs/), incluindo o [tratamento de uma imagem real do SLcomp](https://cosmoobs.github.io/SLtools/guias/slcomp/), do recorte à PSF, e a lista completa de comandos e pacotes em [Ferramentas](https://cosmoobs.github.io/SLtools/ferramentas/).
 
 ## Testes
 

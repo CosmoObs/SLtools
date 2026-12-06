@@ -39,3 +39,5 @@ Se o PSFEx do seu sistema foi compilado sem PLplot, desative os gráficos de dia
 ## Verificação
 
 O teste `tests/test_psfex.py` gera 150 estrelas gaussianas com FWHM de 3,0 px, extrai o catálogo com SExtractor e roda `psfex-run`. Com SExtractor 2.29.0 e PSFEx 3.24.2, o modelo aceitou 116 de 116 estrelas e mediu FWHM de 3,04 px.
+
+O [exemplo com imagem real](slcomp.md) modela a PSF de um campo de 4′ do DESI Legacy Surveys.

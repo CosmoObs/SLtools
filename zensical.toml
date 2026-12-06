@@ -17,6 +17,7 @@ nav = [
     "guias/psfex.md",
     "guias/nfw.md",
     "guias/rings2cosmo.md",
+    "guias/slcomp.md",
   ] },
   { "Referência da API" = [
     "referencia/coordenadas.md",

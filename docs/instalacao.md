@@ -31,12 +31,22 @@ uv run --locked python -m unittest discover -s tests -v
 | `test_workflows` | só o ambiente uv | Máscara FITS, conversões WCS, detecção de dependências e chamada ao PSFEx com executável simulado |
 | `NativeExecutable` | `make` e `cc` | Compila o executável `get_nfw_concentration` e confere a tabela de concentração |
 | `NativeExtensions` | Linux, `make`, `swig`, `gcc`, `g++` | Compila as extensões SWIG NFW e compara seus resultados com os executáveis |
+| `test_segmentation` | SExtractor | Segmentação e selos por objeto com `sextractor -segobj` e `segobj2pstamp` |
+| `test_psfex` | SExtractor e PSFEx | Catálogo `FITS_LDAC` e modelo de PSF de estrelas simuladas com `psfex-run` |
 
 Testes sem os requisitos são pulados e aparecem como `skipped`.
 
 ## Ferramentas externas
 
-Alguns pipelines chamam programas que não fazem parte do ambiente Python:
+Alguns pipelines chamam programas que não fazem parte do ambiente Python. SExtractor e PSFEx, usados pelos comandos `sextractor`, `segobj2pstamp` e `psfex-run` e pelo [exemplo com imagem real](guias/slcomp.md), estão no conda-forge e podem ir para o ambiente base do conda ou para um ambiente próprio:
+
+```bash
+conda install -c conda-forge astromatic-source-extractor astromatic-psfex
+source-extractor --version
+psfex --version
+```
+
+Com o conda ativo no terminal, os dois ficam no `PATH` também dentro de `uv run`. A tabela lista todos os programas externos:
 
 | Programa | Usado por | Instalação sugerida |
 | --- | --- | --- |
