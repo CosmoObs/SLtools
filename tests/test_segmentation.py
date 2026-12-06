@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 from astropy.io import fits
 
-from sltools.image import sextractor
+from sltools.image import imcp, sextractor
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +24,20 @@ def star_field(path):
     for cx, cy, flux in [(60, 50, 2e4), (180, 150, 1e4), (120, 100, 5e3)]:
         image += flux / (2 * np.pi * sigma**2) * np.exp(-((x - cx)**2 + (y - cy)**2) / (2 * sigma**2))
     fits.writeto(path, image.astype("f4"))
+
+
+class SegStamp(unittest.TestCase):
+    def test_stamp_keeps_only_the_object_pixels(self):
+        # Object 2 is a ring around object 1, so it enters object 1's bounding box.
+        y, x = np.mgrid[:60, :60]
+        radius = np.hypot(x - 30, y - 30)
+        segmentation = np.where(radius < 6, 1, np.where((radius > 5) & (radius < 12), 2, 0))
+        objects = np.where(segmentation > 0, 10.0 + radius, 0.0)
+        # Object 1 stretches to the ring's edge on one row, widening its box.
+        segmentation[30, 31:41] = 1
+        stamp, _ = imcp.segstamp(segmentation, 1, objimg=objects)
+        self.assertEqual(np.count_nonzero(stamp), np.count_nonzero(segmentation == 1))
+        self.assertAlmostEqual(stamp.sum(), objects[segmentation == 1].sum(), places=6)
 
 
 @unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")

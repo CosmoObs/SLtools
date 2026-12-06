@@ -191,21 +191,13 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     #
     # If 'mask', maintain just "central" object on it..
     #
-    if mask:
-        ind_z = np.where(newimage == 0)
-        mask = mask[0] - y.begin, mask[1] - x.begin
-
-        zip_m = list(zip(mask[0], mask[1]))
-        zip_z = list(zip(ind_z[0], ind_z[1]))
-
-        L = list(set(zip_z) - set(zip_m))
-
-        try:
-            ind_0, ind_1 = list(zip(*L))
-            indx = np.array(ind_0), np.array(ind_1)
-            newimage[indx] = 0
-        except:
-            pass
+    if mask is not None:
+        rows = np.asarray(mask[0]) - y.begin
+        cols = np.asarray(mask[1]) - x.begin
+        inside = (rows >= 0) & (rows < newimage.shape[0]) & (cols >= 0) & (cols < newimage.shape[1])
+        keep = np.zeros(newimage.shape, dtype=bool)
+        keep[rows[inside], cols[inside]] = True
+        newimage[~keep] = 0
 
     return newimage, hdr
 
