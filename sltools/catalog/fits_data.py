@@ -3,6 +3,7 @@
 ##@file fits_data
 
 import sys;
+import numbers;
 
 import astropy.io.fits as pyfits;
 import string;
@@ -245,9 +246,10 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     column format (data type) will be estimated from data.
 
     It can be used one-dimensional numpy arrays in 'dic' entries.
-    Valid data-types: 'int', 'int32', 'int64', 'float', 'float32',
-    'float64', 'complex', 'long/object' and string(character)
-    Maximum size of string values is 10 characters.
+    Integers up to 32 bits are written as 'J' and wider ones as 'K';
+    floats up to 32 bits as 'E' and wider ones as 'D'; booleans as 'L';
+    complex numbers as 'C' or 'M'; strings as 'nA', n being the longest
+    value. Lists of numeric strings become numbers.
     
     If 'fieldnames' are given, only them (from 'dic') are read
     and written to output (new) table.
@@ -275,18 +277,13 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
     # Function verify datatypes for convertion
     #
     def is_numeric(lit):
-        try:
-            return complex(lit);
-        except:
-            pass;
-        try:
-            return float(lit);
-        except ValueError:
-            pass;
-        try:
-            return int(lit);
-        except ValueError:
-            pass;
+        if isinstance(lit, (bool, np.bool_, numbers.Number)):
+            return lit;
+        for convert in (int, float, complex):
+            try:
+                return convert(lit);
+            except (TypeError, ValueError):
+                pass;
         return lit;
         
     c = [];
@@ -297,36 +294,33 @@ def dict_to_tbHDU(dic, tbname='', *fieldnames):
             to_header[_arg] = dic[_arg];
             continue;
 
-        try:
+        if isinstance(dic[_arg], np.ndarray):
             valores = dic[_arg]
-            tipo = valores.dtype
-            ndim = valores.ndim
-        except AttributeError:
-            valores = [ is_numeric(s_i) for s_i in dic[_arg] ];
-            tipo = np.asarray(valores).dtype
-            ndim = np.asarray(valores).ndim
-        
-        try:
-            if tipo <= np.dtype('int32') or tipo == np.dtype('int'):
-                tipo = str(ndim)+'J'
-            elif tipo <= np.dtype('int64'):
-                tipo = str(ndim)+'K'
-            elif tipo <= np.dtype('float32') or tipo == np.dtype('float'):
-                tipo = str(ndim)+'E'
-            elif tipo <= np.dtype('float64'):
-                tipo = str(ndim)+'D'
-            elif tipo == np.dtype('complex'):
-                tipo = str(ndim)+'C'
-            elif tipo == np.dtype('bool'):
-                tipo = str(ndim)+'L'
-            elif tipo == np.dtype('object'):
-                tipo = str(ndim)+'K'
-            else:
-                tipo = '40A'
-        except:
-            tipo = '40A'
-            
-        c.append(pyfits.Column(name=str(_arg).upper(),format=tipo,array=np.asarray(dic[_arg])));
+        else:
+            valores = np.asarray([ is_numeric(s_i) for s_i in dic[_arg] ])
+
+        # O FITS só tem inteiros e reais de 32 ou 64 bits: cada tipo vai para
+        # o menor formato que guarda seus valores sem perda.
+        tipo = valores.dtype
+        if tipo.kind == 'b':
+            formato = 'L'
+        elif tipo.kind in 'iu':
+            formato = 'J' if tipo <= np.dtype('int32') else 'K'
+        elif tipo.kind == 'f':
+            formato = 'E' if tipo <= np.dtype('float32') else 'D'
+        elif tipo.kind == 'c':
+            formato = 'C' if tipo <= np.dtype('complex64') else 'M'
+        elif tipo.kind == 'O':
+            formato = 'K'
+        else:
+            valores = valores.astype(str)
+            formato = '%dA' % max([1] + [ len(v) for v in valores.ravel() ])
+
+        # Colunas de vetores (array 2D) guardam um vetor por linha.
+        if valores.ndim > 1 and not formato.endswith('A'):
+            formato = '%d%s' % (int(np.prod(valores.shape[1:])), formato)
+
+        c.append(pyfits.Column(name=str(_arg).upper(),format=formato,array=valores));
 
     newtable = pyfits.BinTableHDU.from_columns(pyfits.ColDefs(c));
     newtable.name = tbname;

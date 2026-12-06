@@ -85,6 +85,17 @@ class ExtendTable(unittest.TestCase):
 
 
 class DictToTable(unittest.TestCase):
+    def test_column_formats(self):
+        from sltools.catalog import fits_data
+
+        table = fits_data.dict_to_tbHDU({"i": [16777217, 2], "f": [1.5, 2], "b": [True, False],
+                                         "n": np.array([1, 2], dtype="i2"),
+                                         "s": ["a" * 50, "b"]})
+        formats = {column.name: column.format for column in table.columns}
+        self.assertEqual(formats, {"I": "K", "F": "D", "B": "L", "N": "J", "S": "50A"})
+        self.assertEqual(list(table.data["I"]), [16777217, 2])
+        self.assertEqual(table.data["S"][0], "a" * 50)
+
     def test_text_entries_go_to_the_header(self):
         from sltools.catalog import fits_data
 
