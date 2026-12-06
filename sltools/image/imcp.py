@@ -73,7 +73,7 @@ def _cutshape(image, x_size, y_size, dimpix, unit):
     return x_size, y_size
 
 def _cutcenter(image, hdr, xc, yc, coord_unit):
-    if xc == 0 and yc == 0:
+    if xc is None and yc is None:
         xc = int(image.shape[1] / 2)
         yc = int(image.shape[0] / 2)
         logging.warning("No central coordinates were given for snapshot. Using image central pixel as the cut center.")
@@ -109,7 +109,7 @@ def _image_patches(image, hdr, x, y, x_size, y_size):
 
     return ox, oy, nx, ny
 
-def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
+def cutout(image, hdr = None, coord_unit = 'pixel', xc = None, yc = None,
     size_unit = 'pixel', x_size = 0, y_size = 0, mask = None):
     """
     Produce a FITS image from a slice of another FITS image.
@@ -120,8 +120,8 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     region of interest. The resulting image will have all pixels null except
     the ones listed in the 'mask' parameter.
 
-    If 'xc = yc = 0', the center of the new image slice is the central pixel of
-    the old one.
+    If 'xc' and 'yc' are not given, the center of the new image slice is the
+    central pixel of the old one.
 
     If 'x_size = y_size = 0', the new image has half the width and height of
     the old one.
@@ -146,8 +146,12 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     ---
     """
 
-    xc = float(xc)
-    yc = float(yc)
+    if (xc is None) != (yc is None):
+        logging.error("Give both central coordinates (xc, yc) or none of them.")
+        return False, False
+    if xc is not None:
+        xc = float(xc)
+        yc = float(yc)
     x_size = float(x_size)
     y_size = float(y_size)
 
@@ -157,12 +161,6 @@ def cutout(image, hdr = None, coord_unit = 'pixel', xc = 0, yc = 0,
     logging.info("Pixel_scale: %s", dimpix)
     logging.info("Input image shape: %s", (image.shape))
     logging.info("Output image shape: %s", (x_size, y_size))
-
-    # Sem máscara, um recorte do tamanho da imagem é a própria imagem.
-    if mask is None and x_size == image.shape[1] and y_size == image.shape[0]:
-        logging.warning("Requested output sizes are the same as input image. "
-						"Returning image and header unchanged.")
-        return image, hdr
 
     xc, yc = _cutcenter(image, hdr, xc, yc, coord_unit)
     if xc is None:

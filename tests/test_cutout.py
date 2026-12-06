@@ -57,6 +57,19 @@ class Cutout(unittest.TestCase):
         stamp, _ = cutout(data, header.copy(), x_size=80, y_size=60)
         np.testing.assert_array_equal(stamp, data)
 
+    def test_full_size_cutout_keeps_the_requested_center(self):
+        data, _ = image_with_wcs(8, 10)
+        stamp, _ = cutout(data, xc=2, yc=3, x_size=10, y_size=8)
+        self.assertEqual(stamp[4, 5], data[3, 2])
+        np.testing.assert_array_equal(stamp[1:, 3:], data[:7, :7])
+        self.assertFalse(stamp[0].any())
+
+    def test_origin_is_an_explicit_center(self):
+        data, _ = image_with_wcs(8, 10)
+        stamp, _ = cutout(data, xc=0, yc=0, x_size=3, y_size=3)
+        np.testing.assert_array_equal(stamp, [[0, 0, 0], [0, data[0, 0], data[0, 1]],
+                                              [0, data[1, 0], data[1, 1]]])
+
     def test_full_size_cutout_applies_the_mask(self):
         data, _ = image_with_wcs(10, 10)
         mask = np.where(data < 5)
@@ -88,6 +101,12 @@ class Segstamp(unittest.TestCase):
         seg[10:15, 0], obj[10:15, 0] = 3, 5.0
         stamp, _ = segstamp(seg, 3, objimg=obj)
         self.assertEqual(stamp.sum(), 25.0)
+
+    def test_single_pixel_object_in_the_corner(self):
+        seg, obj = two_objects()
+        seg[0, 0], obj[0, 0] = 3, 5.0
+        stamp, _ = segstamp(seg, 3, objimg=obj)
+        np.testing.assert_array_equal(stamp, [[5.0]])
 
     def test_without_object_image_uses_the_segmentation(self):
         seg, _ = two_objects()
