@@ -14,7 +14,7 @@ __pycache__/
 *.so
 *.dylib
 build/
-sltools/models/pseudo_elliptical/siep/rgl
+aplicacoes/metodo_perturbativo/models/pseudo_elliptical/siep/rgl
 
 # Documentação gerada
 site/

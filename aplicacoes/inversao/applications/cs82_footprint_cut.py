@@ -9,11 +9,11 @@ To use other catalogs you need to change lines 30-32 in orther to make the
 program read the catalog you want
 """
 
-from sltools.inversion import coordinates as coo
-from sltools.inversion import read_catalogs as rcs
+from inversao import coordinates as coo
+from inversao import read_catalogs as rcs
 import numpy as np
 import astropy.io.fits as pyfits
-from sltools.inversion import functions as fuc
+from inversao import functions as fuc
 import matplotlib.pylab as plt
 
 

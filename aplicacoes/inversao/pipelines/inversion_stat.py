@@ -5,8 +5,8 @@
 """Pipeline to make several lens inversion using lenstool"""
 import numpy as np
 
-from sltools.inversion import functions as fc
-from sltools.inversion import lenstool as lt
+from inversao import functions as fc
+from inversao import lenstool as lt
 from . import plot_curves as pc
 
 from . import parser as ps

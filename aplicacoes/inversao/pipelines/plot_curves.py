@@ -6,8 +6,8 @@
 Package to plot caustics and critica curves created by  gravlens or lenstool
 """
 
-from sltools.inversion.lenstool import plot_curves_lenstool, plot_points, read_images_lenstool
-from sltools.inversion.gravlenspipeline import GravlensPipeline as GP
+from inversao.lenstool import plot_curves_lenstool, plot_points, read_images_lenstool
+from inversao.gravlenspipeline import GravlensPipeline as GP
 
 import matplotlib.pyplot as plt
 import numpy as np

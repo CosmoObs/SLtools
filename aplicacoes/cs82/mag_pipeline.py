@@ -51,7 +51,7 @@ import collections
 import glob
 import astropy.io.fits as pyfits
 
-from sltools.catalog.cs82 import fit_mag as fmg
+import fit_mag as fmg
 from sltools.catalog import fits_data as fd
 from sltools.coordinate import wcs_conversion as wcscv
 from sltools.image import header_funcs as hdrf

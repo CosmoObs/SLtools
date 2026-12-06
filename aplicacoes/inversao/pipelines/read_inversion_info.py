@@ -6,13 +6,13 @@
 Package to test the function read_inversion_info
 """
 
-from sltools.inversion import lenstool as lt
+from inversao import lenstool as lt
 import numpy as np
 
-from sltools.inversion import functions as fc
+from inversao import functions as fc
 from . import parser as ps
 
-from sltools.inversion import composite_model as cm
+from inversao import composite_model as cm
 import os
 
 import matplotlib.pyplot as plt

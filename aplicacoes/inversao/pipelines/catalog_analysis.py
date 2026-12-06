@@ -7,8 +7,8 @@
 FIXME - package description
 """
 import numpy as np
-from sltools.inversion import read_catalogs as rcat
-from sltools.inversion import functions as func
+from inversao import read_catalogs as rcat
+from inversao import functions as func
 import matplotlib.pylab as plt
 
 def main_catalog_analysis():

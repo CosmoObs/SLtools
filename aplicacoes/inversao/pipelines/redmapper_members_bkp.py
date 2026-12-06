@@ -13,10 +13,10 @@ import astropy.io.fits as pyfits
 
 import matplotlib.pylab as plt
 
-from sltools.inversion import read_catalogs as rc
+from inversao import read_catalogs as rc
 import numpy as np
 
-from sltools.inversion import functions as fc
+from inversao import functions as fc
 def s82_ra( vec_ra):
     """
     docstring for s82_radec

@@ -2,7 +2,7 @@
 # ==================================
 # Author: Gabriel Bartosch Caminha - gbcaminha@gmail.com
 # ==================================
-from sltools.inversion.plot_utils import plot_scatter_hist, plot_histogram
+from inversao.plot_utils import plot_scatter_hist, plot_histogram
 import numpy as np
 
 

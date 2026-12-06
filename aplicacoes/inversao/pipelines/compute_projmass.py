@@ -7,12 +7,12 @@
 Package to compute to projected mass distrubution
 """
 
-from sltools.inversion import composite_model
+from inversao import composite_model
 import argparse
 import astropy.io.fits as pyfits
 import math
-from sltools.inversion import functions
-from sltools.inversion import lenstool
+from inversao import functions
+from inversao import lenstool
 import numpy as np
 import matplotlib.pylab as plt
 

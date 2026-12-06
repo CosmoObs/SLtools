@@ -7,7 +7,7 @@ import math
 
 from scipy import integrate
 
-from sltools.inversion import constants as cn
+from inversao import constants as cn
 def kappa_radial(radial, kappa_s):
     return -2.0*kappa_s*( 1.0 + math.log(radial/2.0) )
 ################################################################################

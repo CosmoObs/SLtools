@@ -8,15 +8,15 @@ Package to compute the NFW cross section'
 
 import math
 
-from sltools.inversion import radial_models as rm
-from sltools.inversion import elliptical_models as em
+from inversao import radial_models as rm
+from inversao import elliptical_models as em
 from . import cross_section_sep as cs
 
 import matplotlib.pyplot as plt
 
 import numpy as np
 
-from sltools.inversion import constants as cn
+from inversao import constants as cn
 from matplotlib.ticker import NullFormatter
 from matplotlib import rc
 

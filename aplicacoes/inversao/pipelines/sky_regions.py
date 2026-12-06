@@ -16,7 +16,7 @@ from progress_bar import ProgressBar
 import matplotlib.pylab as plt
 import matplotlib.patches as patches
 import numpy as np
-from sltools.inversion import functions as fc
+from inversao import functions as fc
 from matplotlib.path import Path
 def plot_rectangle(v1, v2, v3, v4):
     """

@@ -7,13 +7,13 @@
 FIXME - package description
 """
 
-from sltools.inversion import read_catalogs as rc
+from inversao import read_catalogs as rc
 import sdss2image as si
 
-from sltools.inversion import coordinates as cor
+from inversao import coordinates as cor
 import matplotlib.pylab as plt
 
-from sltools.inversion import position_match as pm
+from inversao import position_match as pm
 import astropy.io.fits as pyfits
 
 import numpy as np

@@ -9,7 +9,7 @@ FIXME - package description
 import getpass
 import os
 import ds9
-from sltools.inversion import read_catalogs as rcs
+from inversao import read_catalogs as rcs
 import glob
 
 def main_ds9_control():

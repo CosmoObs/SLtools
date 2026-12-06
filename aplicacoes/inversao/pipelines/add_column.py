@@ -9,7 +9,7 @@ FIXME - package description
 
 import numpy as np
 from . import parser as ps
-from sltools.inversion import functions as fc
+from inversao import functions as fc
 import argparse
 
 

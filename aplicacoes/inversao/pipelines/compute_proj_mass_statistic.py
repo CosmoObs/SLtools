@@ -8,8 +8,8 @@ FIXME - package description
 """
 
 from . import compute_projmass
-from sltools.inversion import lenstool
-from sltools.inversion import functions
+from inversao import lenstool
+from inversao import functions
 import os
 import numpy as np
 import matplotlib.pylab as plt

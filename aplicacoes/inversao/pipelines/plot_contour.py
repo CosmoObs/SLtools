@@ -5,7 +5,7 @@
 """
 Package to plot contour plots
 """
-from sltools.inversion import plot_utils as pu
+from inversao import plot_utils as pu
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt

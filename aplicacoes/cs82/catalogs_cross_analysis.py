@@ -21,8 +21,8 @@ from sltools.catalog import ascii_data as ascd
 from sltools.io import io_addons as ioadd
 from sltools.plot import plot_templates as pltemp
 from sltools.statistics import data_statistics as dstat
-from sltools.catalog.cs82 import morpho_comparisons as mcomp
-from sltools.catalog.cs82 import fit_mag as fm
+import morpho_comparisons as mcomp
+import fit_mag as fm
 
 plot_formats = ['+', '+', '+', '+', '+', '+', '+', '+', '+', '+', '+', '+']
 plot_colors = ['y', 'c', 'm', 'b', 'g', 'r', 'k', 'y', 'c', 'm', 'b', 'g']

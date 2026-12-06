@@ -1,18 +1,18 @@
 #!/usr/bin/env python
 
-from sltools.inversion.plot_utils import plot_histogram, plot_scatter_hist, plot_mult_hist
+from inversao.plot_utils import plot_histogram, plot_scatter_hist, plot_mult_hist
 
 from math import log, pi, sqrt
 
 import math
 
-from sltools.inversion.functions import extract_parameter, strip_list
+from inversao.functions import extract_parameter, strip_list
 
-from sltools.inversion.cosmology import CosmologyLcdm as Cosm
+from inversao.cosmology import CosmologyLcdm as Cosm
 
 import numpy as np
 
-from sltools.inversion import constants as cn
+from inversao import constants as cn
 import os
 ################################################################################
 def list_files(path = '.', file_extension = '.'):

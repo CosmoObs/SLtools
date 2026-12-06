@@ -1,6 +1,7 @@
 import csv
 import importlib
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,9 +51,19 @@ class LegacyImports(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("scipy"), "requires scipy")
 class CrossSection(unittest.TestCase):
+    APPLICATIONS = str(Path(__file__).resolve().parents[1] / "aplicacoes")
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, cls.APPLICATIONS)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(cls.APPLICATIONS)
+
     def test_sigma_matches_reference(self):
         # Reference from integrate.quad with epsabs=1e-14, epsrel=1e-13.
-        cs = importlib.import_module("sltools.inversion.pipelines.cross_section_sep")
+        cs = importlib.import_module("inversao.pipelines.cross_section_sep")
         ell = 0.4
         a, b = np.sqrt(1.0 / (1.0 - ell)), np.sqrt(1.0 - ell)
         self.assertAlmostEqual(cs.sigma(a, b, 0.1, 10.0) / 6.8990690337e-06, 1.0, delta=1e-9)
