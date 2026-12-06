@@ -107,6 +107,16 @@ class DS9Regions(unittest.TestCase):
         self.assertEqual(regions["system"], ["physical", "image", "fk5"])
         self.assertEqual(regions["x"][2], 150.5)
 
+    def test_hyphenated_system_and_uppercase_shapes(self):
+        regions = self.read("fk4-no-e\ncircle(150,2,1\")\nimage\nCIRCLE(1,2,3)\nBox(4,5,6,7,0)\n")
+        self.assertEqual(regions["system"], ["fk4-no-e", "image", "image"])
+        self.assertEqual(regions["marker"], ["circle", "circle", "box"])
+
+    def test_image_positions_without_system_are_physical(self):
+        from sltools.catalog.ascii_data import ds9_image_positions
+
+        self.assertEqual(ds9_image_positions({"x": [5], "y": [5]}, (20, 20)), [(4, 4)])
+
     def test_image_positions_are_array_indices(self):
         from sltools.catalog.ascii_data import ds9_image_positions
 

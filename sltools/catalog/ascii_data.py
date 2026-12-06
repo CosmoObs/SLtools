@@ -313,14 +313,16 @@ def read_ds9cat(regionfile):
         # Uma linha pode ter vários comandos separados por ';', como 'fk5;circle(...)'.
         for part in body.split(';'):
             part = part.strip();
-            if re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', part):
+            # Uma palavra isolada é um sistema de coordenadas, como 'image' ou
+            # 'fk4-no-e'. O formato DS9 não distingue maiúsculas.
+            if re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', part):
                 system = part.lower();
                 continue;
 
-            _fg = re.match(r'[+-]?\s*(circle|box)\s*\(([^)]*)\)', part);
+            _fg = re.match(r'[+-]?\s*(circle|box)\s*\(([^)]*)\)', part, re.IGNORECASE);
             if not _fg:
                 continue;
-            marker = _fg.group(1);
+            marker = _fg.group(1).lower();
             values = _fg.group(2).split(',');
             if marker == 'box':
                 x, y, dx, dy = values[:4];
@@ -348,6 +350,7 @@ def ds9_image_positions(regions, shape, hdr=None):
     DS9 pixels start at 1 and each pixel spans +-0.5 around its center;
     the indices start at 0. Regions must be in 'image' coordinates, or
     in 'physical' ones when the image header has no LTV/LTM transform.
+    Without a 'system' key, as in DS9, the regions are 'physical'.
 
     Input:
      - regions : dict
@@ -366,8 +369,10 @@ def ds9_image_positions(regions, shape, hdr=None):
 
     identity = {'LTV1': 0, 'LTV2': 0, 'LTM1_1': 1, 'LTM2_2': 1, 'LTM1_2': 0, 'LTM2_1': 0};
 
+    systems = regions.get('system', ['physical'] * len(regions['x']));
+
     positions = [];
-    for i, (x, y, system) in enumerate(zip(regions['x'], regions['y'], regions['system'])):
+    for i, (x, y, system) in enumerate(zip(regions['x'], regions['y'], systems)):
         if system == 'physical' and hdr is not None and any(
                 hdr.get(key, value) != value for key, value in identity.items()):
             raise ValueError("Region %d is in 'physical' coordinates, which differ from image "
