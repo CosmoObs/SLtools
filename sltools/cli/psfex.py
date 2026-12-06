@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run PSFEx in a directory containing the input catalog and configuration."""
 
 import argparse

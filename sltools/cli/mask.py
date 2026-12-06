@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write a masked primary FITS image to standard output."""
 
 import argparse

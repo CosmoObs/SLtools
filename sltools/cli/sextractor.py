@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+"""Run SExtractor on one or more images inside a run directory."""
 
 import sys
 import os
@@ -106,65 +106,71 @@ def process_file(infile, func = None, params = None, args = None,
     return func(infile, params = params, args = args,
             preset = preset, quiet = quiet)
 
-parser=argparse.ArgumentParser(description='A wrapper for sextractor')
-parser.add_argument('files', nargs= '+', help='Input files')
-parser.add_argument('-p', dest='params_path', default='default.param',
-    help='SExtractor params file')
-parser.add_argument('-c', dest='config_path', default='default.sex',
-    help='SExtractor config file')
-parser.add_argument('-psf', dest='psf',
-    help='PSF model from PSFex')
-parser.add_argument('-nproc', type=int, help='Number of processors')
-parser.add_argument('-segobj', action='store_true',
-    help='Run sextractor in SEGMENTATION mode')
-parser.add_argument('-list-presets', action='store_true',
-    help="List available instruments' presets parameters")
-parser.add_argument('-preset', default='',
-    help="Run sextractor with given instruments' preset parameters")
-parser.add_argument('-q', action='store_true', dest='quiet',
-    help='Make SExtractor be quiet about diagnostic output.')
-args=parser.parse_args()
 
-if args.list_presets:
-    inst = ''
-    for i in sextractor.instrument_presets:
-        inst = '%s%s ' % (inst, i)
-    print('Available instruments: %s' % inst)
-    sys.exit(0)
+def main():
+    parser=argparse.ArgumentParser(description='A wrapper for sextractor')
+    parser.add_argument('files', nargs= '+', help='Input files')
+    parser.add_argument('-p', dest='params_path', default='default.param',
+        help='SExtractor params file')
+    parser.add_argument('-c', dest='config_path', default='default.sex',
+        help='SExtractor config file')
+    parser.add_argument('-psf', dest='psf',
+        help='PSF model from PSFex')
+    parser.add_argument('-nproc', type=int, help='Number of processors')
+    parser.add_argument('-segobj', action='store_true',
+        help='Run sextractor in SEGMENTATION mode')
+    parser.add_argument('-list-presets', action='store_true',
+        help="List available instruments' presets parameters")
+    parser.add_argument('-preset', default='',
+        help="Run sextractor with given instruments' preset parameters")
+    parser.add_argument('-q', action='store_true', dest='quiet',
+        help='Make SExtractor be quiet about diagnostic output.')
+    args=parser.parse_args()
 
-infiles, overrides = parse_overrides(args.files)
-rundir, config, params, infiles, psf = setup(args.config_path, args.params_path,
-    infiles, overrides, psf=args.psf)
+    if args.list_presets:
+        inst = ''
+        for i in sextractor.instrument_presets:
+            inst = '%s%s ' % (inst, i)
+        print('Available instruments: %s' % inst)
+        sys.exit(0)
 
-if args.segobj:
-    run = sextractor.run_segobj
-else:
-    run = sextractor.run
+    infiles, overrides = parse_overrides(args.files)
+    rundir, config, params, infiles, psf = setup(args.config_path, args.params_path,
+        infiles, overrides, psf=args.psf)
 
-nproc = args.nproc or len(infiles)
-nblock = len(infiles) // nproc
-if (len(infiles) % nproc) > 0:
-    nblock = nblock + 1
+    if args.segobj:
+        run = sextractor.run_segobj
+    else:
+        run = sextractor.run
 
-for i in range(0, nblock):
-    start = i * nproc
-    end = (i+1) * nproc
-    procs = []
+    nproc = args.nproc or len(infiles)
+    nblock = len(infiles) // nproc
+    if (len(infiles) % nproc) > 0:
+        nblock = nblock + 1
 
-    for infile in infiles[start:end]:
-        lastdot = infile.rfind('.fits')
-        catalog_name = infile[:lastdot] + '_cat.' + infile[lastdot+1:]
-        config.update({'CATALOG_TYPE': 'FITS_1.0', 'CATALOG_NAME': catalog_name})
+    for i in range(0, nblock):
+        start = i * nproc
+        end = (i+1) * nproc
+        procs = []
 
-        if psf:
-            config.update({'PSF_NAME': psf})
+        for infile in infiles[start:end]:
+            lastdot = infile.rfind('.fits')
+            catalog_name = infile[:lastdot] + '_cat.' + infile[lastdot+1:]
+            config.update({'CATALOG_TYPE': 'FITS_1.0', 'CATALOG_NAME': catalog_name})
 
-        p = Process(target=process_file, args=(infile, run, params, config,
-                args.preset, args.quiet))
-        procs.append(p)
-        p.start()
+            if psf:
+                config.update({'PSF_NAME': psf})
 
-    for p in procs:
-        p.join()
+            p = Process(target=process_file, args=(infile, run, params, config,
+                    args.preset, args.quiet))
+            procs.append(p)
+            p.start()
 
-print('Output directory: ' + rundir)
+        for p in procs:
+            p.join()
+
+    print('Output directory: ' + rundir)
+
+
+if __name__ == "__main__":
+    main()

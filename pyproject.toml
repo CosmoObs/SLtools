@@ -9,6 +9,13 @@ dependencies = [
     "numpy>=1.26,<3",
 ]
 
+[project.scripts]
+mask = "sltools.cli.mask:main"
+imcp = "sltools.cli.imcp:main"
+sextractor = "sltools.cli.sextractor:main"
+segobj2pstamp = "sltools.cli.segobj2pstamp:main"
+psfex-run = "sltools.cli.psfex:main"
+
 [dependency-groups]
 docs = [
     "zensical>=0.1.5",
