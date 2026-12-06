@@ -254,5 +254,86 @@ class CompareImageVsStamps(unittest.TestCase):
         self.assertEqual(stamps[170, 29], 0)
 
 
+class EyeScanRegions(unittest.TestCase):
+    def test_rejects_regions_in_sky_coordinates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            star_field(Path(tmp) / "field.fits")
+            (Path(tmp) / "field.reg").write_text("fk5\ncircle(150.001,2.001,1\")\n")
+            result = subprocess.run([sys.executable, "-m", "sltools.pipelines.eyescan",
+                                     "field.reg", "field.fits"],
+                                    cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("fk5", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+
+@unittest.skipUnless(SEXTRACTOR, "requires SExtractor (sex or source-extractor)")
+class EyeScan(unittest.TestCase):
+    ARGS = {"DETECT_THRESH": "5", "FILTER": "N"}
+
+    def run_in(self, tmp, regions, shape=(41, 41), args=ARGS):
+        from sltools.catalog.ascii_data import write_ds9cat
+        from sltools.pipelines import eyescan
+
+        cwd = os.getcwd()
+        os.chdir(tmp)
+        try:
+            xs, ys = zip(*regions)
+            write_ds9cat(x=list(xs), y=list(ys), outputfile="field.reg")
+            eyescan.run("field.reg", "field.fits", args=args, shape=shape)
+            if not Path("field_arcscat.fits").exists():
+                return None
+            return fits.getdata("field_arcscat.fits", 1)
+        finally:
+            os.chdir(cwd)
+
+    def field(self, tmp):
+        star_field(Path(tmp) / "field.fits")
+        fits.setval(Path(tmp) / "field.fits", "CRPIX1", value=1.0)
+        fits.setval(Path(tmp) / "field.fits", "CRPIX2", value=1.0)
+        return fits.getdata(Path(tmp) / "field.fits")
+
+    def test_stamps_arcs_and_table_for_each_region(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = self.field(tmp)
+            # Regiões em pixels FITS (origem 1) sobre as estrelas em (60, 50) e (180, 150).
+            table = self.run_in(tmp, [(61, 51), (181, 151)])
+            stamps = [fits.getdata(Path(tmp) / f"field_pstamp_{x}_{y}.fits", header=True)
+                      for x, y in [(61, 51), (181, 151)]]
+            arc = fits.getdata(Path(tmp) / "field_nrstArc_181_151.fits")
+            segmentation = fits.getdata(Path(tmp) / "field_pstamp_181_151_seg.fits")
+        self.assertEqual(list(table["FILENAME"]), ["field_pstamp_61_51.fits", "field_pstamp_181_151.fits"])
+        np.testing.assert_allclose(table["X_IMAGE"], 21, atol=0.5)  # centro do selo, origem 1
+        np.testing.assert_array_equal(stamps[0][0], image[30:71, 40:81])
+        np.testing.assert_array_equal(stamps[1][0], image[130:171, 160:201])
+        # Cada selo desloca o WCS da imagem original, não o do selo anterior.
+        self.assertEqual(stamps[1][1]["CRPIX1"], 1.0 - 160)
+        selected = segmentation == segmentation[20, 20]
+        np.testing.assert_array_equal(arc, np.where(selected, stamps[1][0], 0))
+
+    def test_nearest_object_to_the_stamp_center(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.field(tmp)
+            # 8 pixels à direita da estrela em (120, 100); o selo também contém as
+            # estrelas em (60, 50) e (180, 150).
+            table = self.run_in(tmp, [(129, 101)], shape=(161, 161))
+        self.assertEqual(len(table), 1)
+        self.assertAlmostEqual(table["X_IMAGE"][0], 73, delta=0.5)
+        self.assertAlmostEqual(table["Y_IMAGE"][0], 81, delta=0.5)
+
+    def test_region_without_objects_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.field(tmp)
+            table = self.run_in(tmp, [(31, 171), (61, 51)], shape=(21, 21))
+        self.assertEqual(list(table["FILENAME"]), ["field_pstamp_61_51.fits"])
+
+    def test_sextractor_arguments_are_used(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.field(tmp)
+            # Com este limiar, só a estrela mais brilhante, em (60, 50), é detectada.
+            table = self.run_in(tmp, [(181, 151)], args={"DETECT_THRESH": "150", "FILTER": "N"})
+        self.assertIsNone(table)
+
+
 if __name__ == "__main__":
     unittest.main()

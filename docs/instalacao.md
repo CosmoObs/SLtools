@@ -42,7 +42,7 @@ uv run --locked --with scipy --with matplotlib python -m unittest discover -s te
 | `test_mediatrix` | Matplotlib | Decomposição por mediatrizes de um objeto alongado simulado |
 | `NativeExecutable` | `make` e `cc` | Compila o executável `get_nfw_concentration` e confere a tabela de concentração |
 | `NativeExtensions` | Linux, `make`, `swig`, `gcc`, `g++` | Compila as extensões SWIG NFW e compara seus resultados com os executáveis |
-| `test_segmentation` | SExtractor | Segmentação e selos por objeto com `sextractor -segobj`, `segobj2pstamp`, `image2stamps` e `compare_ImagevsStamps` |
+| `test_segmentation` | SExtractor | Segmentação e selos por objeto com `sextractor -segobj`, `segobj2pstamp`, `image2stamps`, `compare_ImagevsStamps` e `eyescan` |
 | `test_psfex` | SExtractor e PSFEx | Catálogo `FITS_LDAC` e modelo de PSF de estrelas simuladas com `psfex-run` |
 
 Testes sem os requisitos são pulados e aparecem como `skipped`.

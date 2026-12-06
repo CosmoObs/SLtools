@@ -19,7 +19,7 @@ Os cinco primeiros comandos são instalados pelo `uv sync` e rodam com `uv run -
 | `sltools.pipelines.catalog2ds9region` | Gera regiões DS9 a partir de catálogos | Executa |
 | `sltools.catalog.table_matching` | Associa por posição duas listas de regiões DS9 e grava a tabela (`.fit`) e as regiões associadas (`.reg`) | Testado |
 | `sltools.pipelines.image2stamps` | Segmenta a imagem com SExtractor e grava um selo por objeto, ou só o do objeto em `--xo --yo` | Testado com SExtractor real |
-| `sltools.pipelines.eyescan` | Gera selos para inspeção visual | Executa |
+| `sltools.pipelines.eyescan` | Para cada região DS9 (em pixels da imagem), recorta e segmenta um selo e grava o objeto mais próximo do centro e uma tabela com suas medidas, para inspeção visual | Testado com SExtractor real |
 | `sltools.pipelines.finders.horesh`, `lenzen` | Detectores de arcos | Executa |
 | `sltools.pipelines.ds92stamps` | Recorta um selo em volta de cada região DS9 (em pixels da imagem) e, com `-s`, anota o ID do objeto na segmentação | Testado |
 | `sltools.pipelines.finders.compare_ImagevsStamps` | Para cada região DS9 (em pixels da imagem), compara o objeto segmentado no campo inteiro com o segmentado num selo | Testado com SExtractor real |
